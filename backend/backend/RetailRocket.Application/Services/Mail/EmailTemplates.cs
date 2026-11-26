@@ -1,4 +1,6 @@
-﻿namespace RetailRocket.Application.Services.Mail;
+﻿using RetailRocket.Domain.Entities.Services;
+
+namespace RetailRocket.Application.Services.Mail;
 
 public static class EmailTemplates
 {

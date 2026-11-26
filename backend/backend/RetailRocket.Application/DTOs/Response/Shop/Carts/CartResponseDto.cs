@@ -7,5 +7,5 @@ public record CartResponseDto
     public Guid CartId { get; set; }
     public UserShortDto User { get; set; }
     public ProductShortDto Product { get; set; }
-    public uint? Quantity { get; set; }
+    public int Quantity { get; set; }
 }

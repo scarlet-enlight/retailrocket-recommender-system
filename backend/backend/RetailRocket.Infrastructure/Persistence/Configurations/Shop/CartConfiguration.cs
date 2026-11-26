@@ -9,11 +9,11 @@ public class CartConfiguration : IEntityTypeConfiguration<Cart>
     public void Configure(EntityTypeBuilder<Cart> builder)
     {
         builder.ToTable("cart", "shop");
-        builder.HasKey(u => u.cart_id);
-        builder.Property(u => u.cart_id).HasColumnType("uuid").ValueGeneratedOnAdd();
-        builder.HasOne(u => u.user).WithMany().HasForeignKey(u => u.user_id);
-        builder.HasOne(u => u.product).WithMany().HasForeignKey(u => u.product_id);
-        builder.Property(u => u.quantity).HasDefaultValue(1);
-        builder.Property(u => u.added_at).HasDefaultValueSql("NOW()");
+        builder.HasKey(c => c.cart_id);
+        builder.Property(c => c.cart_id).HasColumnType("uuid").ValueGeneratedOnAdd();
+        builder.HasOne(c => c.user).WithMany().HasForeignKey(c => c.user_id);
+        builder.HasOne(c => c.product).WithMany().HasForeignKey(c => c.product_id);
+        builder.Property(c => c.quantity).HasDefaultValue(1);
+        builder.Property(c => c.added_at).HasDefaultValueSql("NOW()");
     }
 }

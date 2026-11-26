@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RetailRocket.Domain.Entities.Historical;
 using RetailRocket.Domain.Entities.ML;
+using RetailRocket.Domain.Entities.Services;
 using RetailRocket.Domain.Entities.Shop;
 
 namespace RetailRocket.Infrastructure.Persistence;
@@ -14,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Item> Items => Set<Item>();

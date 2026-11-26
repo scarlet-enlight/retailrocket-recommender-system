@@ -55,7 +55,8 @@ CREATE TABLE shop.products (
     item_id     INT NOT NULL REFERENCES historical.items(item_id),
     name        VARCHAR(200),
     price       DECIMAL(10,2),
-    category_id INT NOT NULL REFERENCES historical.categories(category_id)
+    category_id INT NOT NULL REFERENCES historical.categories(category_id),
+    image_url   STRING
 );
 
 CREATE TABLE shop.cart (
@@ -81,6 +82,15 @@ CREATE TABLE shop.order_items (
     PRIMARY KEY (order_id, product_id)
 );
 
+CREATE TABLE shop.password_reset_tokens (
+    token_id    UUID  PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     UUID  NOT NULL REFERENCES shop.users(user_id) ON DELETE CASCADE,
+    token_hash  BYTEA NOT NULL UNIQUE,
+    created_at  TIMESTAMP NOT NULL,
+    expires_at  TIMESTAMP NOT NULL,
+    used_at     TIMESTAMP NULL
+);
+
 -- SCHEMA: ml (Data Science / Analytics)
 CREATE SCHEMA IF NOT EXISTS ml;
 
@@ -95,8 +105,9 @@ CREATE TABLE ml.recommendation_rules (
 );
 
 -- Indexes
-CREATE INDEX idx_cart_user_id         ON shop.cart(user_id);
-CREATE INDEX idx_orders_user_id       ON shop.orders(user_id);
-CREATE INDEX idx_products_item_id     ON shop.products(item_id);
-CREATE INDEX idx_products_category_id ON shop.products(category_id);
-CREATE INDEX idx_rules_if_item_id     ON ml.recommendation_rules(if_item_id);
+CREATE INDEX idx_cart_user_id         	       ON shop.cart(user_id);
+CREATE INDEX idx_orders_user_id       	       ON shop.orders(user_id);
+CREATE INDEX idx_products_item_id     	       ON shop.products(item_id);
+CREATE INDEX idx_products_category_id 	       ON shop.products(category_id);
+CREATE INDEX idx_rules_if_item_id              ON ml.recommendation_rules(if_item_id);
+CREATE INDEX idx_password_reset_tokens_user_id ON shop.password_reset_tokens(user_id);

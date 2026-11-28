@@ -1,7 +1,9 @@
+name: retailrocket
+
 services:
   postgres:
     image: postgres:16
-    container_name: retailrocker-postgres
+    container_name: retailrocket-postgres
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
@@ -10,9 +12,9 @@ services:
       - "${DB_HOST_PORT:-5559}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -20,7 +22,7 @@ services:
 
   ml-service:
     build:
-      context: ../ml-service
+      context: ./ml-service
       dockerfile: Dockerfile
     container_name: retailrocket-ml-service
     environment:
@@ -35,7 +37,7 @@ services:
     expose:
       - "8000"
     volumes:
-      - ../data:/app/data
+      - ./data:/app/data
     depends_on:
       postgres:
         condition: service_healthy

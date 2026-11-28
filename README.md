@@ -19,11 +19,13 @@ The system uses a single **PostgreSQL** instance isolated into three database sc
 ## Project Structure
 
 ```text
+├── docker-compose.yml   # PostgreSQL + ML service
+├── .env.example         # Environment template (copy to .env)
 ├── data/                # Raw and processed datasets (Local only, Git ignored)
 │   ├── raw/             # Place downloaded Retailrocket CSVs here
-│   └── processed/       # DuckDB analytical storage files
-├── database/            # Docker Compose & Database Initialization scripts
-├── data-pipeline/       # ETL processes (DuckDB analytical engine)
+│   └── processed/       # baskets.parquet and recommendation rules (generated)
+├── database/            # Database schema (init.sql, single source of truth)
+├── data-pipeline/       # ELT pipeline (see its README)
 ├── backend/             # E-commerce web backend (C# / .NET)
 └── ml-service/          # Association rule mining engine & REST API (Python)
 ```
@@ -32,18 +34,17 @@ The system uses a single **PostgreSQL** instance isolated into three database sc
 
 1. **Configure Environment Variables:**
 
-    Navigate to the database directory and copy the template environment file:
+    Copy the template environment file in the repository root:
 
     ```bash
-    cd database
     cp .env.example .env
     ```
 
     (Optional: Open the newly created `.env` file and change the password if needed. Set `ML_API_KEY` if you want to enable the internal `POST /train` endpoint; when `ML_API_KEY` is left empty, `/train` stays disabled in fail-closed mode).
 
-2. **Start the Database:**
+2. **Start the Services:**
 
-    Spin up the PostgreSQL instance with all predefined schemas and tables:
+    Start PostgreSQL and the ML service:
 
     ```bash
     docker compose up -d
@@ -52,7 +53,7 @@ The system uses a single **PostgreSQL** instance isolated into three database sc
     The database will be automatically initialized using `init.sql`. You can connect via DBeaver or any other client using the credentials defined in your local `.env` file (default values):
 
     - Host: `localhost`
-    - Port: `5559` (or whatever you set as `DB_HOST_PORT` in `database/.env`)
+    - Port: `5559` (or whatever you set as `DB_HOST_PORT` in `.env`)
     - Database: `retailrocket`
     - User: `admin`
     - Password: `admin` (or your custom password from `.env`)
@@ -61,12 +62,24 @@ The system uses a single **PostgreSQL** instance isolated into three database sc
    - Ensure the `data/raw/` and `data/processed/` folders exist in the project root.
    - Download the raw Retailrocket CSV files from the team's Google Drive (link shared in chat) and place them inside `data/raw/`.
 
+4. **Load Data, Train and Seed** (details in [`data-pipeline/README.md`](data-pipeline/README.md)):
+
+    Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+    
+    ```bash
+    cd data-pipeline && uv sync && uv run data-pipeline              # 1. load + transform
+    cd ../ml-service && uv run python src/train.py                   # 2. train Apriori
+    cd ../data-pipeline && uv run python -m data_pipeline.seed_shop  # 3. seed products
+    ```
+
+> Database schema changes are made only in `database/init.sql`.
+
 ## Git & Development Workflow
 
 To ensure clean collaboration, the team follows the GitHub Flow:
 `main` branch is protected. No direct commits allowed.
 
-Create a feature branch for your work: `feature/your-feature-name`.
+Create a feature branch for your work: `feat/your-feature-name`.
 
 Open a **Pull Request (PR)** to merge into `main`. At least one team member must review it.
 

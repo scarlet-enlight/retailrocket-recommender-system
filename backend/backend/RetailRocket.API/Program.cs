@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using RetailRocket.API.Middleware;
-using RetailRocket.Application.Interfaces.Mail;
 using RetailRocket.Application.Interfaces.ML;
+using RetailRocket.Application.Interfaces.Services.Mail;
 using RetailRocket.Application.Interfaces.Services.PasswordResetTokens;
 using RetailRocket.Application.Interfaces.Services.Security;
 using RetailRocket.Application.Interfaces.Shop;
@@ -56,6 +56,7 @@ builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<RecommendationRuleService>();
 builder.Services.AddScoped<PasswordResetService>();
+builder.Services.AddSingleton<IMailerService, MailerService>();
 builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
 
 // AutoMapper Configurations
@@ -72,6 +73,7 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddMaps(typeof(UserShortMappingProfile).Assembly);
 });
 
+builder.Services.AddOptions<SmtpSettings>().BindConfiguration(SmtpSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 // CORS Policy
 builder.Services.AddCors(options =>
     options.AddPolicy("AllowSpecificOrigin", policy =>

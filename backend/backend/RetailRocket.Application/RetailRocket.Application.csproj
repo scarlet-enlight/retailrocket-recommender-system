@@ -19,7 +19,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Mail\Templates\" />
+      <EmbeddedResource Include="Mail\Templates\**\*.html" />
+      <EmbeddedResource Include="Mail\Templates\**\*.txt" />
     </ItemGroup>
 
 </Project>

@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using RetailRocket.Application.DTOs.Request.Shop.Users;
 using RetailRocket.Application.DTOs.Response.Shop.Users;
+using RetailRocket.Application.Interfaces.Services.Mail;
+using RetailRocket.Application.Interfaces.Services.Security;
 using RetailRocket.Application.Services.Shop;
-using RetailRocket.Application.Services.Security;
 using RetailRocket.Application.Services.JWT;
 using RetailRocket.Application.Services.Mail;
 using RetailRocket.Application.Services.PasswordReset;
@@ -23,9 +24,9 @@ namespace RetailRocket.API.Controllers.Shop;
 public class UserController : ControllerBase
 {
     private readonly UserService _userService;
-    private readonly PasswordHasherService _passwordHasherService;
+    private readonly IPasswordHasherService _passwordHasherService;
     private readonly JwtTokenService _tokenService;
-    private readonly MailerService _mailerService;
+    private readonly IMailerService _mailerService;
     private readonly PasswordResetService _resetService;
     private readonly WebAccessSettings _settings;
     private readonly IMapper _mapper;
@@ -35,9 +36,9 @@ public class UserController : ControllerBase
 
     public UserController(
         UserService userService,
-        PasswordHasherService passwordHasherService,
+        IPasswordHasherService passwordHasherService,
         JwtTokenService tokenService,
-        MailerService mailerService,
+        IMailerService mailerService,
         PasswordResetService resetService,
         IOptions<WebAccessSettings> settings,
         IMapper mapper, ILogger<UserController> logger)

@@ -1,13 +1,13 @@
-﻿using RetailRocket.Domain.Entities.Historical;
+﻿using RetailRocket.Application.Interfaces.Services.Security;
+using RetailRocket.Domain.Entities.Historical;
 using RetailRocket.Domain.Entities.ML;
 using RetailRocket.Domain.Entities.Shop;
-using RetailRocket.Application.Services.Security;
 
 namespace RetailRocket.Infrastructure.Persistence;
 
 public class AppDbContextSeeder
 {
-    public static async Task SeedAsync(AppDbContext context, PasswordHasherService passwordHasherService)
+    public static async Task SeedAsync(AppDbContext context, IPasswordHasherService passwordHasherService)
     {
         await SeedCategoriesAsync(context);
         await SeedVisitorsAsync(context);
@@ -215,7 +215,7 @@ public class AppDbContextSeeder
         await context.SaveChangesAsync();
     }
     
-    private static async Task SeedUsersAsync(AppDbContext context, PasswordHasherService passwordHasherService)
+    private static async Task SeedUsersAsync(AppDbContext context, IPasswordHasherService passwordHasherService)
     {
         if (context.Users.Any()) return;
 

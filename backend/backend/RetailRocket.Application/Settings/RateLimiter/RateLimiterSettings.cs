@@ -1,36 +1,40 @@
-﻿namespace RetailRocket.Application.Settings.RateLimiter;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Options;
+
+namespace RetailRocket.Application.Settings.RateLimiter;
 
 public class RateLimiterSettings
 {
     public const string SectionName = "RateLimiter";
 
-    public TokenBucketSettings Global { get; set; } = new();
-    public SlidingWindowSettings Login { get; set; } = new();
-    public FixedWindowSettings Register { get; set; } = new();
-    public FixedWindowSettings Mail { get; set; } = new();
-    public FixedWindowSettings Default { get; set; } = new();
+    [Required, ValidateObjectMembers] public GlobalSettings Global { get; set; } = new();
+    [Required, ValidateObjectMembers] public SlidingWindowSettings Login { get; set; } = new();
+    [Required, ValidateObjectMembers] public WindowSettings Register { get; set; } = new();
+    [Required, ValidateObjectMembers] public WindowSettings Mail { get; set; } = new();
+    [Required, ValidateObjectMembers] public WindowSettings Default { get; set; } = new();
 }
 
-public class TokenBucketSettings
+public class GlobalSettings
 {
-    public int TokenLimit { get; set; }
-    public int TokensPerPeriod { get; set; }
-    public int RegenTimeMinutes { get; set; }
-    public int QueueLimit { get; set; }
-    public bool AutoRegen { get; set; }
+    [Range(1, 100000)] public int TokenLimit { get; set; }
+    [Range(1, 100000)] public int TokensPerPeriod { get; set; }
+    [Range(1, 3600)]   public int RegenTimeMinutes { get; set; }
+    [Range(0, 1000)]   public int QueueLimit { get; set; }
+    public bool AutoRegen { get; set; } = true;
 }
+
 
 public class SlidingWindowSettings
 {
-    public int Limit { get; set; }
-    public int WindowTimeMinutes { get; set; }
-    public int SegmentPerWindow { get; set; }
-    public int QueueLimit { get; set; }
+    [Range(1, 100)] public int Limit { get; set; }
+    [Range(1, 60)] public int WindowTimeMinutes { get; set; }
+    [Range(1, 100)] public int SegmentPerWindow { get; set; }
+    [Range(0, 1000)] public int QueueLimit { get; set; }
 }
 
-public class FixedWindowSettings
+public class WindowSettings
 {
-    public int Limit { get; set; }
-    public int WindowTimeMinutes { get; set; }
-    public int QueueLimit { get; set; }
+    [Range(1, 100)] public int Limit { get; set; }
+    [Range(1, 60)] public int WindowTimeMinutes { get; set; }
+    [Range(0, 1000)] public int QueueLimit { get; set; }
 }

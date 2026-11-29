@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RetailRocket.Application.Interfaces.Services.PasswordResetTokens;
-using RetailRocket.Application.Services.Security;
+using RetailRocket.Application.Interfaces.Services.Security;
 using RetailRocket.Domain.Entities.Services;
 using RetailRocket.Domain.Entities.Shop;
 using RetailRocket.Infrastructure.Persistence;
@@ -10,9 +10,9 @@ namespace RetailRocket.Infrastructure.Repositories.Services;
 public class PasswordResetTokenRepository : IPasswordResetTokenRepository
 {
     private readonly AppDbContext _dbContext;
-    private readonly PasswordHasherService _passwordHasherService;
+    private readonly IPasswordHasherService _passwordHasherService;
 
-    public PasswordResetTokenRepository(AppDbContext dbContext, PasswordHasherService passwordHasherService)
+    public PasswordResetTokenRepository(AppDbContext dbContext, IPasswordHasherService passwordHasherService)
     {
         _dbContext = dbContext;
         _passwordHasherService = passwordHasherService;

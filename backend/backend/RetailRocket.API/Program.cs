@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using RetailRocket.API.Middleware;
+using RetailRocket.Application.Interfaces.DatabaseTransactions;
 using RetailRocket.Application.Interfaces.ML;
 using RetailRocket.Application.Interfaces.Services.Mail;
 using RetailRocket.Application.Interfaces.Services.PasswordResetTokens;
@@ -22,6 +23,7 @@ using RetailRocket.Application.Services.Security;
 using RetailRocket.Application.Services.WebAccess;
 using RetailRocket.Application.Settings.RateLimiter;
 using RetailRocket.Infrastructure.Persistence;
+using RetailRocket.Infrastructure.Repositories.DatabaseTransaction;
 using RetailRocket.Infrastructure.Repositories.ML;
 using RetailRocket.Infrastructure.Repositories.Services;
 using RetailRocket.Infrastructure.Repositories.Shop;
@@ -48,6 +50,7 @@ builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IRecommendationRuleRepository, RecommendationRuleRepository>();
 builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+builder.Services.AddScoped<IDatabaseTransactionRepository, DatabaseTransactionRepository>();
 
 // Services
 builder.Services.AddScoped<UserService>();
@@ -135,7 +138,7 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
     static string GetClientIP(HttpContext context) =>
-        context.Connection.RemoteIpAddress.ToString() ?? "unknown";
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
     
     // global
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
@@ -148,7 +151,7 @@ builder.Services.AddRateLimiter(options =>
         {
             TokenLimit = rls.Global.TokenLimit,
             TokensPerPeriod = rls.Global.TokensPerPeriod,
-            ReplenishmentPeriod = TimeSpan.FromSeconds(rls.Global.RegenTimeMinutes),
+            ReplenishmentPeriod = TimeSpan.FromMinutes(rls.Global.RegenTimeMinutes),
             QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
             QueueLimit = rls.Global.QueueLimit,
             AutoReplenishment = rls.Global.AutoRegen
@@ -195,13 +198,13 @@ using (var scope = app.Services.CreateScope())
     // Seed database with example entities
     // Mustn't go into production
     
-    // var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    // var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasherService>()
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     // if (app.Environment.IsDevelopment())
-    // { 
+    // {
+    //     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasherService>();
     //     await AppDbContextSeeder.SeedAsync(context, hasher);
     // }
-    // Console.WriteLine(await context.Database.CanConnectAsync() ? "DB OK" : "DB unreachable");
+    Console.WriteLine(await context.Database.CanConnectAsync() ? "DB OK" : "DB unreachable");
 }
 
 // Configure the HTTP request pipeline.
@@ -213,10 +216,10 @@ if (app.Environment.IsDevelopment())
 }
 
 // End appliances
-app.UseRateLimiter();
 app.UseHttpsRedirection();
 app.UseCors("AllowSpecificOrigin");
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
 

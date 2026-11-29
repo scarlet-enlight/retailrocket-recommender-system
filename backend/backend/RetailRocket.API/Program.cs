@@ -56,7 +56,11 @@ builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<RecommendationRuleService>();
 builder.Services.AddScoped<PasswordResetService>();
+
+// Singletons
+builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddSingleton<IMailerService, MailerService>();
+builder.Services.AddSingleton<HashGeneratorService>();
 builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
 
 // AutoMapper Configurations
@@ -73,7 +77,12 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddMaps(typeof(UserShortMappingProfile).Assembly);
 });
 
+// Settings download
+builder.Services.AddOptions<JwtSettings>().BindConfiguration(JwtSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<SmtpSettings>().BindConfiguration(SmtpSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<WebAccessSettings>().BindConfiguration(WebAccessSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
+
+
 // CORS Policy
 builder.Services.AddCors(options =>
     options.AddPolicy("AllowSpecificOrigin", policy =>
@@ -89,8 +98,6 @@ builder.Services.AddCors(options =>
 // JWT Authentification
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
           ?? throw new InvalidOperationException("Missing 'Jwt' configuration section.");
-
-builder.Services.AddOptions<JwtSettings>().BindConfiguration(JwtSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -118,27 +125,44 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddScoped<JwtTokenService>();
-
-// SMTP Service
-builder.Services.AddOptions<SmtpSettings>().BindConfiguration(SmtpSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
-builder.Services.AddSingleton<IMailerService, MailerService>();
-
-// HashGen
-builder.Services.AddSingleton<HashGeneratorService>();
-
-// WebAccess
-builder.Services.AddOptions<WebAccessSettings>().BindConfiguration(WebAccessSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 
 // Rate Limiter
+// we could add rate limiter settings into appsettings.json
 builder.Services.AddRateLimiter(options =>
 {
+    // global
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.User.Identity?.Name ?? httpContext.Request.Headers.Host.ToString(),
+            factory: partition => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = 10,
+                QueueLimit = 0,
+                Window = TimeSpan.FromMinutes(1)
+            }));
+    
+    // explicit endpoints
     options.AddFixedWindowLimiter("mail-service", opt =>
     {
-        opt.PermitLimit = 4;
-        opt.Window = TimeSpan.FromSeconds(12);
+        opt.PermitLimit = 1;
+        opt.Window = TimeSpan.FromSeconds(60);
         opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        opt.QueueLimit = 2;
+        opt.QueueLimit = 1;
+    });
+    options.AddFixedWindowLimiter("login", opt =>
+    {
+        opt.PermitLimit = 3;
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 1;
+    });
+    options.AddFixedWindowLimiter("register", opt =>
+    {
+        opt.PermitLimit = 1;
+        opt.Window = TimeSpan.FromMinutes(5);
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 1;
     });
 });
 
@@ -172,10 +196,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// Rate Limiter appliance
-app.UseRateLimiter();
-
 // End appliances
+app.UseRateLimiter();
 app.UseHttpsRedirection();
 app.UseCors("AllowSpecificOrigin");
 app.UseAuthentication();

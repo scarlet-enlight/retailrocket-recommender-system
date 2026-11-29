@@ -44,7 +44,7 @@ const LoginPage = () => {
     return (
         <div className="auth-card">
             <h1 className="h3 mb-4">Log In</h1>
-            <form onSubmit={handleLogin} noValidate>
+            <form onSubmit={handleLogin}>
                 <div className="mb-3">
                     <label htmlFor="email" className="form-label">Email:</label>
                     <input type="email" id="email" className="form-control" name="email"

@@ -62,6 +62,7 @@ const ProductPage = () => {
                         <p>{product.price.toFixed(2)} PLN</p>
 
                         <p className={product.isAvailable ? "text-success" : "text-danger"}>
+                            {/*perhaps we could ass to products how many are there in stock?*/}
                             {product.isAvailable ? `In Stock - ${product.stock} pcs` : "Currently unavailable"}
                         </p>
                         <button type="button" className="btn btn-primary" disabled={!product.isAvailable}>

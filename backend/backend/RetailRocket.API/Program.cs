@@ -7,6 +7,8 @@ using Microsoft.IdentityModel.Tokens;
 using RetailRocket.API.Middleware;
 using RetailRocket.Application.Interfaces.Mail;
 using RetailRocket.Application.Interfaces.ML;
+using RetailRocket.Application.Interfaces.Services.PasswordResetTokens;
+using RetailRocket.Application.Interfaces.Services.Security;
 using RetailRocket.Application.Interfaces.Shop;
 using RetailRocket.Application.Services.JWT;
 using RetailRocket.Application.Services.ML;
@@ -16,9 +18,12 @@ using RetailRocket.Application.Mappings.Shop;
 using RetailRocket.Application.Mappings.Short;
 using RetailRocket.Application.Services.HashGen;
 using RetailRocket.Application.Services.Mail;
+using RetailRocket.Application.Services.PasswordReset;
+using RetailRocket.Application.Services.Security;
 using RetailRocket.Application.Services.WebAccess;
 using RetailRocket.Infrastructure.Persistence;
 using RetailRocket.Infrastructure.Repositories.ML;
+using RetailRocket.Infrastructure.Repositories.Services;
 using RetailRocket.Infrastructure.Repositories.Shop;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,6 +47,7 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IRecommendationRuleRepository, RecommendationRuleRepository>();
+builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
 
 // Services
 builder.Services.AddScoped<UserService>();
@@ -49,6 +55,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<RecommendationRuleService>();
+builder.Services.AddScoped<PasswordResetService>();
 builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
 
 // AutoMapper Configurations

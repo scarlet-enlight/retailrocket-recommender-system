@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using MailKit.Security;
 
 namespace RetailRocket.Application.Services.Mail;
 
@@ -12,4 +13,5 @@ public class SmtpSettings
     [Required] public string SenderEmail { get; set; } 
     public string? Username { get; set; }
     public string? Password { get; set; }
+    public SecureSocketOptions Security { get; set; } = SecureSocketOptions.StartTls;
 }

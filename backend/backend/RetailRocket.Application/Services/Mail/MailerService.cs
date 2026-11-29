@@ -34,8 +34,9 @@ public class MailerService : IMailerService
 
             using (var client = new SmtpClient())
             {
-                await client.ConnectAsync(_settings.Server, _settings.Port, SecureSocketOptions.StartTls);
-                await client.AuthenticateAsync(_settings.Username, _settings.Password);
+                await client.ConnectAsync(_settings.Server, _settings.Port, _settings.Security);
+                if (!string.IsNullOrEmpty(_settings.Username))
+                    await client.AuthenticateAsync(_settings.Username, _settings.Password);
                 await client.SendAsync(message);
                 await client.DisconnectAsync(true);
             }

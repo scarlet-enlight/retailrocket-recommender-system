@@ -1,0 +1,15 @@
+Table historical.items {
+  item_id int [pk]
+  category_id int
+  available boolean
+}
+
+Table ml.recommendation_rules {
+  rule_id uuid [pk, default: `gen_random_uuid()`]
+  if_item_id int [not null, ref: > historical.items.item_id]
+  then_item_id int [not null, ref: > historical.items.item_id]
+  support float [not null]
+  confidence float [not null]
+  lift float [not null]
+  created_at timestamp [not null, default: `now()`]
+}

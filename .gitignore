@@ -244,3 +244,7 @@ backend/**/obj/
 
 # Secrets and sensitive data
 appsettings*.json
+!appsettings.example.json
+
+# Editor / tool backups
+*.bkp

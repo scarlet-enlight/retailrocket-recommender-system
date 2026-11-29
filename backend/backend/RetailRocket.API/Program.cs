@@ -2,7 +2,6 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using RetailRocket.API.Middleware;
 using RetailRocket.Application.Interfaces.ML;
@@ -21,6 +20,7 @@ using RetailRocket.Application.Services.Mail;
 using RetailRocket.Application.Services.PasswordReset;
 using RetailRocket.Application.Services.Security;
 using RetailRocket.Application.Services.WebAccess;
+using RetailRocket.Application.Settings.RateLimiter;
 using RetailRocket.Infrastructure.Persistence;
 using RetailRocket.Infrastructure.Repositories.ML;
 using RetailRocket.Infrastructure.Repositories.Services;
@@ -81,7 +81,12 @@ builder.Services.AddAutoMapper(cfg =>
 builder.Services.AddOptions<JwtSettings>().BindConfiguration(JwtSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<SmtpSettings>().BindConfiguration(SmtpSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<WebAccessSettings>().BindConfiguration(WebAccessSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<RateLimiterSettings>().BindConfiguration(RateLimiterSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 
+var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
+          ?? throw new InvalidOperationException("Missing 'Jwt' configuration section.");
+var rls = builder.Configuration.GetSection(RateLimiterSettings.SectionName).Get<RateLimiterSettings>()
+          ?? throw new InvalidOperationException("Missing 'Rate Limiter' configuration section.");
 
 // CORS Policy
 builder.Services.AddCors(options =>
@@ -96,8 +101,6 @@ builder.Services.AddCors(options =>
 );
 
 // JWT Authentification
-var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
-          ?? throw new InvalidOperationException("Missing 'Jwt' configuration section.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -127,43 +130,56 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 // Rate Limiter
-// we could add rate limiter settings into appsettings.json
 builder.Services.AddRateLimiter(options =>
 {
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    static string GetClientIP(HttpContext context) =>
+        context.Connection.RemoteIpAddress.ToString() ?? "unknown";
+    
     // global
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: httpContext.User.Identity?.Name ?? httpContext.Request.Headers.Host.ToString(),
-            factory: partition => new FixedWindowRateLimiterOptions
-            {
-                AutoReplenishment = true,
-                PermitLimit = 10,
-                QueueLimit = 0,
-                Window = TimeSpan.FromMinutes(1)
-            }));
+    {
+        var key = httpContext.User.Identity?.IsAuthenticated == true
+            ? httpContext.User.Identity.Name!
+            : GetClientIP(httpContext);
+
+        return RateLimitPartition.GetTokenBucketLimiter(key, _ => new TokenBucketRateLimiterOptions
+        {
+            TokenLimit = rls.Global.TokenLimit,
+            TokensPerPeriod = rls.Global.TokensPerPeriod,
+            ReplenishmentPeriod = TimeSpan.FromSeconds(rls.Global.RegenTimeMinutes),
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+            QueueLimit = rls.Global.QueueLimit,
+            AutoReplenishment = rls.Global.AutoRegen
+        });
+    });
     
     // explicit endpoints
-    options.AddFixedWindowLimiter("mail-service", opt =>
-    {
-        opt.PermitLimit = 1;
-        opt.Window = TimeSpan.FromSeconds(60);
-        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        opt.QueueLimit = 1;
-    });
-    options.AddFixedWindowLimiter("login", opt =>
-    {
-        opt.PermitLimit = 3;
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        opt.QueueLimit = 1;
-    });
-    options.AddFixedWindowLimiter("register", opt =>
-    {
-        opt.PermitLimit = 1;
-        opt.Window = TimeSpan.FromMinutes(5);
-        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        opt.QueueLimit = 1;
-    });
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetSlidingWindowLimiter(GetClientIP(httpContext), _ => new SlidingWindowRateLimiterOptions
+        {
+            PermitLimit = rls.Login.Limit,
+            Window = TimeSpan.FromMinutes(rls.Login.WindowTimeMinutes),
+            SegmentsPerWindow = rls.Login.SegmentPerWindow,
+            QueueLimit = rls.Login.QueueLimit
+        }));
+    
+    options.AddPolicy("register", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(GetClientIP(httpContext), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = rls.Register.Limit,
+            Window = TimeSpan.FromMinutes(rls.Register.WindowTimeMinutes),
+            QueueLimit = rls.Register.QueueLimit
+        }));
+    
+    options.AddPolicy("mail-service", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(GetClientIP(httpContext), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = rls.Mail.Limit,
+            Window = TimeSpan.FromMinutes(rls.Mail.WindowTimeMinutes),
+            QueueLimit = rls.Mail.QueueLimit
+        }));
 });
 
 var app = builder.Build();

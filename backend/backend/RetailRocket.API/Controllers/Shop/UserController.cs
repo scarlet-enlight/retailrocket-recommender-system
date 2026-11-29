@@ -25,6 +25,7 @@ namespace RetailRocket.API.Controllers.Shop;
 public class UserController : ControllerBase
 {
     private readonly UserService _userService;
+    private readonly PasswordHasherService _passwordHasherService;
     private readonly JwtTokenService _tokenService;
     private readonly IMailerService _mailerService;
     private readonly HashGeneratorService _hashService;
@@ -34,6 +35,7 @@ public class UserController : ControllerBase
 
     public UserController(
         UserService userService,
+        PasswordHasherService passwordHasherService,
         JwtTokenService tokenService,
         IMailerService mailerService,
         HashGeneratorService hashService,
@@ -41,6 +43,7 @@ public class UserController : ControllerBase
         IMapper mapper, ILogger<UserController> logger)
     {
         _userService = userService;
+        _passwordHasherService = passwordHasherService;
         _tokenService = tokenService;
         _mailerService = mailerService;
         _hashService = hashService;
@@ -135,6 +138,8 @@ public class UserController : ControllerBase
         
         var hash = PasswordHasherService.Hash(createRequestDto.Password);
         if (!PasswordHasherService.Verify(hash, createRequestDto.Password))
+        var hash = _passwordHasherService.Hash(createRequestDto.Password);
+        if (!_passwordHasherService.Verify(hash, createRequestDto.Password))
             throw new AuthenticationException("Something wrong has occured during signing in. Please sign in again.");
         
         var user = new User(createRequestDto.Username, createRequestDto.Email, hash);
@@ -153,7 +158,7 @@ public class UserController : ControllerBase
             throw new ValidationException("Email and password are required.");
 
         var user = await _userService.GetUserByEmailAsync(dto.Email);
-        if (user is null || !PasswordHasherService.Verify(user.password_hash, dto.Password))
+        if (user is null || !_passwordHasherService.Verify(user.password_hash, dto.Password))
             throw new AuthenticationException("Invalid credentials.");
 
         var issued = _tokenService.GenerateToken(user, dto.RememberMe);
@@ -251,12 +256,14 @@ public class UserController : ControllerBase
             throw new ValidationException("Old password and new passwords are required.");
         
         if (passwordRequestDto.NewPassword != passwordRequestDto.RepeatPassword)
+        var prevHash = _passwordHasherService.Hash(dto.OldPassword);
+        if (!_passwordHasherService.Verify(prevHash, user.password_hash))
             throw new ValidationException("New passwords must be the same.");
         
         // WIP: insert here check of old passwords history with new one
         
-        var hash = PasswordHasherService.Hash(passwordRequestDto.NewPassword);
-        if (!PasswordHasherService.Verify(hash, passwordRequestDto.NewPassword))
+        var hash = _passwordHasherService.Hash(dto.NewPassword);
+        if (!_passwordHasherService.Verify(hash, dto.NewPassword))
             throw new AuthenticationException("Something wrong has occured during changing this account's password. Please try again.");
 
         user.UpdatePassword(hash);

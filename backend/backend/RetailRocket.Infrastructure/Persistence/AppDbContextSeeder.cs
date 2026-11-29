@@ -7,7 +7,7 @@ namespace RetailRocket.Infrastructure.Persistence;
 
 public class AppDbContextSeeder
 {
-    public static async Task SeedAsync(AppDbContext context)
+    public static async Task SeedAsync(AppDbContext context, PasswordHasherService passwordHasherService)
     {
         await SeedCategoriesAsync(context);
         await SeedVisitorsAsync(context);
@@ -16,7 +16,7 @@ public class AppDbContextSeeder
         await SeedTransactionItemsAsync(context);
         await SeedEventsAsync(context);
         await SeedRecommendationRulesAsync(context);
-        await SeedUsersAsync(context);
+        await SeedUsersAsync(context, passwordHasherService);
         await SeedProductsAsync(context);
         await SeedOrdersAsync(context);
         await SeedOrderItemsAsync(context);
@@ -215,15 +215,15 @@ public class AppDbContextSeeder
         await context.SaveChangesAsync();
     }
     
-    private static async Task SeedUsersAsync(AppDbContext context)
+    private static async Task SeedUsersAsync(AppDbContext context, PasswordHasherService passwordHasherService)
     {
         if (context.Users.Any()) return;
 
         var users = new List<User>
         {
-            new("bułka", "bułka@retailrocket.pl", PasswordHasherService.Hash("KubaZjadłMasło")),
-            new("nugat", "nugat@retailrocket.pl", PasswordHasherService.Hash("KluskiŚląskie2137!")),
-            new("krowodrza", "krowodrza@retailrocket.pl", PasswordHasherService.Hash("Xx_P0l1b00d4,P0l1b00d4_xX"))
+            new("bułka", "bułka@retailrocket.pl", passwordHasherService.Hash("KubaZjadłMasło")),
+            new("nugat", "nugat@retailrocket.pl", passwordHasherService.Hash("KluskiŚląskie2137!")),
+            new("krowodrza", "krowodrza@retailrocket.pl", passwordHasherService.Hash("Xx_P0l1b00d4,P0l1b00d4_xX"))
         };
         
         await context.Users.AddRangeAsync(users);

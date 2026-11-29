@@ -49,6 +49,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<RecommendationRuleService>();
+builder.Services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
 
 // AutoMapper Configurations
 builder.Services.AddAutoMapper(cfg =>
@@ -145,10 +146,11 @@ using (var scope = app.Services.CreateScope())
     // Seed database with example entities
     // Mustn't go into production
     
-    //var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasherService>()
     // if (app.Environment.IsDevelopment())
-    // {
-    //     await AppDbContextSeeder.SeedAsync(context);
+    // { 
+    //     await AppDbContextSeeder.SeedAsync(context, hasher);
     // }
     // Console.WriteLine(await context.Database.CanConnectAsync() ? "DB OK" : "DB unreachable");
 }

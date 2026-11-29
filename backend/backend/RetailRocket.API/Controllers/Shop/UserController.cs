@@ -1,5 +1,4 @@
 ﻿using System.Security.Claims;
-using System.Security.Cryptography;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,12 +6,11 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using RetailRocket.Application.DTOs.Request.Shop.Users;
 using RetailRocket.Application.DTOs.Response.Shop.Users;
-using RetailRocket.Application.Interfaces.Mail;
-using RetailRocket.Application.Services.HashGen;
 using RetailRocket.Application.Services.Shop;
 using RetailRocket.Application.Services.Security;
 using RetailRocket.Application.Services.JWT;
 using RetailRocket.Application.Services.Mail;
+using RetailRocket.Application.Services.PasswordReset;
 using RetailRocket.Application.Services.WebAccess;
 using RetailRocket.Domain.Entities.Shop;
 using RetailRocket.Domain.Exceptions;
@@ -27,18 +25,20 @@ public class UserController : ControllerBase
     private readonly UserService _userService;
     private readonly PasswordHasherService _passwordHasherService;
     private readonly JwtTokenService _tokenService;
-    private readonly IMailerService _mailerService;
-    private readonly HashGeneratorService _hashService;
+    private readonly MailerService _mailerService;
+    private readonly PasswordResetService _resetService;
     private readonly WebAccessSettings _settings;
     private readonly IMapper _mapper;
     private readonly ILogger<UserController> _logger;
+
+    private const string ResetRequestMessage = "If an account exists for this address, we've sent an email.";
 
     public UserController(
         UserService userService,
         PasswordHasherService passwordHasherService,
         JwtTokenService tokenService,
-        IMailerService mailerService,
-        HashGeneratorService hashService,
+        MailerService mailerService,
+        PasswordResetService resetService,
         IOptions<WebAccessSettings> settings,
         IMapper mapper, ILogger<UserController> logger)
     {
@@ -46,7 +46,7 @@ public class UserController : ControllerBase
         _passwordHasherService = passwordHasherService;
         _tokenService = tokenService;
         _mailerService = mailerService;
-        _hashService = hashService;
+        _resetService = resetService;
         _settings = settings.Value;
         _mapper = mapper;
         _logger = logger;
@@ -135,9 +135,10 @@ public class UserController : ControllerBase
         var existingEmail = await _userService.GetUserByEmailAsync(createRequestDto.Email);
         if (existingEmail is not null) 
             throw new ValidationException("Email already exists.");
+
+        if (createRequestDto.Password.Length < 16)
+            throw new ValidationException("The password's length must be at least 16 characters long.");
         
-        var hash = PasswordHasherService.Hash(createRequestDto.Password);
-        if (!PasswordHasherService.Verify(hash, createRequestDto.Password))
         var hash = _passwordHasherService.Hash(createRequestDto.Password);
         if (!_passwordHasherService.Verify(hash, createRequestDto.Password))
             throw new AuthenticationException("Something wrong has occured during signing in. Please sign in again.");
@@ -151,6 +152,7 @@ public class UserController : ControllerBase
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("login")]
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequestDto dto)
     {
@@ -208,58 +210,84 @@ public class UserController : ControllerBase
     {
         if (dto.Email is null || string.IsNullOrWhiteSpace(dto.Email))
             throw new ValidationException("Email is required.");
-        
-        var user = await _userService.GetUserByEmailAsync(dto.Email);
-        if (user is null)
-            return Ok(new
-            {
-                message = "If an account exists for this address, we've sent an email."
-            });
-        
-        var token = _hashService.GenerateToken();
-        _hashService.HashData(token);
-        // insert here token storing into temp database with time limit
-        var link = $"{_settings.BaseUrl}/reset-password?token={token}";
-        var mail = EmailTemplates.PasswordReset(user.username, link);
+
+        var email = dto.Email.Trim().ToLowerInvariant();
 
         try
         {
-            await _mailerService.SendEmailAsync(user.email, mail.Subject, mail.Html, mail.Text);
+            var user = await _userService.GetUserByEmailAsync(dto.Email);
+            if (user is not null)
+            {
+                var token = await _resetService.CreateTokenAsync(user.user_id);
+                if (token is not null)
+                {
+                    var link = $"{_settings.BaseUrl.TrimEnd('/')}/reset-password?token={token}";
+                    var mail = EmailTemplates.PasswordReset(user.username, link, 10); 
+                    await _mailerService.SendEmailAsync(user.email, mail.Subject, mail.Html, mail.Text);
+                }
+            }
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Password reset email failed for user {user_id}.", user.user_id);
+            _logger.LogError(e, "Password reset request failed.");
         }
 
         return Ok(new
         {
-            message = "If an account exists for this address, we've sent an email."
+            message = ResetRequestMessage
         });
     }
-    
-    // WIP: insert here sending email when password is forgotten
+
+    [AllowAnonymous]
+    [EnableRateLimiting("mail-service")]
+    [HttpPost("password-reset/confirm")]
+    public async Task<IActionResult> ConfirmPasswordReset([FromBody] ConfirmPasswordResetDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Token) ||
+            string.IsNullOrWhiteSpace(dto.NewPassword) ||
+            string.IsNullOrWhiteSpace(dto.RepeatPassword))
+            throw new ValidationException("Token and new passwords are required.");
+        
+        if (dto.NewPassword.Length < 16 || dto.RepeatPassword.Length < 16)
+            throw new ValidationException("Passwords must be at least 16 characters long.");
+        if (dto.NewPassword != dto.RepeatPassword)
+            throw new ValidationException("Passwords must be the same.");
+        
+        var ok = await _resetService.ResetPasswordAsync(dto.Token.Trim(), dto.NewPassword);
+        if (!ok)
+            throw new ValidationException("This reset link is invalid or has expired.");
+
+        return NoContent();
+    }
     
     [Authorize]
-    [HttpPost("auth/password")]
-    public async Task<IActionResult> ChangePassword(Guid id, [FromBody] PasswordChangeRequestDto passwordRequestDto)
+    [HttpPost("/auth/password")]
+    public async Task<IActionResult> ChangePassword([FromBody] PasswordChangeRequestDto dto)
     {
-        if (id == Guid.Empty)
-            throw new ValidationException("User ID is required.");
+        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(idClaim, out var userId))
+            throw new AuthenticationException("No user to log out. Redirecting to login page.");
         
-        var user = await _userService.GetUserAsync(id);
+        var user = await _userService.GetUserAsync(userId);
         if (user is null)
-            throw new NotFoundException("User not found.");
+            throw new NotFoundException("User not found. Redirecting to login page.");
 
-        if (string.IsNullOrWhiteSpace(passwordRequestDto.OldPassword) ||
-            string.IsNullOrWhiteSpace(passwordRequestDto.NewPassword) ||
-            string.IsNullOrWhiteSpace(passwordRequestDto.RepeatPassword))
+        if (string.IsNullOrWhiteSpace(dto.OldPassword) ||
+            string.IsNullOrWhiteSpace(dto.NewPassword) ||
+            string.IsNullOrWhiteSpace(dto.RepeatPassword))
             throw new ValidationException("Old password and new passwords are required.");
         
-        if (passwordRequestDto.NewPassword != passwordRequestDto.RepeatPassword)
         var prevHash = _passwordHasherService.Hash(dto.OldPassword);
         if (!_passwordHasherService.Verify(prevHash, user.password_hash))
-            throw new ValidationException("New passwords must be the same.");
+            throw new ValidationException("Invalid credentials.");
+
+        if (dto.NewPassword.Length < 16
+            || dto.RepeatPassword.Length < 16)
+            throw new ValidationException("New password must be at least 16 characters long.");
         
+        if (dto.NewPassword != dto.RepeatPassword)
+            throw new ValidationException("New passwords must be the same.");
+            
         // WIP: insert here check of old passwords history with new one
         
         var hash = _passwordHasherService.Hash(dto.NewPassword);
@@ -271,19 +299,22 @@ public class UserController : ControllerBase
         return NoContent();
     }
     
-    // WIP: insert here password resetting when sent request via email
-    
     [Authorize]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UserUpdateRequestDto updateRequestDto)
+    public async Task<IActionResult> Update([FromBody] UserUpdateRequestDto updateRequestDto)
     {
-        if (id == Guid.Empty)
+        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(idClaim, out var userId))
+            throw new AuthenticationException("No user to update.");
+        
+        if (userId == Guid.Empty)
             throw new ValidationException("User ID is required.");
         
-        var user = await _userService.GetUserAsync(id);
+        var user = await _userService.GetUserAsync(userId);
         if (user is null)
             throw new NotFoundException("User not found.");
 
+        // WTF is this logic? What did I write here? Gotta change it ASAP.
         if (updateRequestDto.Username == user.username)
             throw new ValidationException("You cannot change your username.");
         
@@ -298,15 +329,20 @@ public class UserController : ControllerBase
 
     [Authorize]
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete() 
+        // what if we change deleting into perma blocking account from user side?
     {
-        if (id == Guid.Empty)
+        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(idClaim, out var userId))
+            throw new AuthenticationException("No user to delete.");
+        
+        if (userId == Guid.Empty)
             throw new ValidationException("User ID is required.");
         
-        var user = await _userService.GetUserAsync(id);
-        if (user is null) 
+        var user = await _userService.GetUserAsync(userId);
+        if (user is null)
             throw new NotFoundException("User not found.");
-        await _userService.DeleteUserAsync(id);
+        await _userService.DeleteUserAsync(userId);
         return NoContent();
     }
 }

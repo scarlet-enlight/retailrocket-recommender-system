@@ -183,6 +183,30 @@ builder.Services.AddRateLimiter(options =>
             Window = TimeSpan.FromMinutes(rls.Mail.WindowTimeMinutes),
             QueueLimit = rls.Mail.QueueLimit
         }));
+    
+    // code 429 throw error
+    options.OnRejected = async (ctx, ct) =>
+    {
+        var http = ctx.HttpContext;
+
+        int? retryAfterSeconds = null;
+        if (ctx.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            retryAfterSeconds = (int)Math.Ceiling(retryAfter.TotalSeconds);
+            http.Response.Headers.RetryAfter = retryAfterSeconds.ToString();
+        }
+
+        http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("RateLimiter")
+            .LogWarning("Rate limit hit on {Path}", http.Request.Path);
+
+        http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await http.Response.WriteAsJsonAsync(new
+        {
+            statusCode = 429,
+            message = "Too many requests. Please try again later.",
+            retryAfterSeconds
+        }, ct);
+    };
 });
 
 var app = builder.Build();

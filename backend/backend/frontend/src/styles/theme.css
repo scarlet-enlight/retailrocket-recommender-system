@@ -60,6 +60,22 @@ h1, h2, h3, .brand {
     border: 1px solid var(--bs-border-color);
 }
 
+.forgot-password-card {
+    max-width: 40rem;
+    margin: 3rem auto;
+    padding: 2rem;
+    background: var(--rr-surface);
+    border: 1px solid var(--bs-border-color);
+}
+
+.reset-password-card{
+    max-width: 40rem;
+    margin: 3rem auto;
+    padding: 2rem;
+    background: var(--rr-surface);
+    border: 1px solid var(--bs-border-color);
+}
+
 .product-card {
     height: 100%;
     background: var(--rr-surface);

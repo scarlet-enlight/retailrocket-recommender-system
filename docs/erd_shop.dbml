@@ -1,0 +1,53 @@
+Table historical.categories {
+  category_id int [pk]
+  parent_id int [ref: > historical.categories.category_id]
+  name varchar(200)
+}
+
+Table historical.items {
+  item_id int [pk]
+  category_id int [ref: > historical.categories.category_id]
+  available boolean
+}
+
+Table shop.users {
+  user_id uuid [pk, default: `gen_random_uuid()`]
+  username varchar(100) [unique, not null]
+  email varchar(200) [unique, not null]
+  password_hash varchar(255) [not null]
+  role_level smallint [not null, default: 0, note: '0..2']
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table shop.products {
+  product_id uuid [pk, default: `gen_random_uuid()`]
+  item_id int [not null, ref: > historical.items.item_id]
+  name varchar(200)
+  price decimal(10,2)
+  category_id int [not null, ref: > historical.categories.category_id]
+}
+
+Table shop.cart {
+  cart_id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > shop.users.user_id]
+  product_id uuid [not null, ref: > shop.products.product_id]
+  quantity int [not null, default: 1, note: '> 0']
+  added_at timestamp [not null, default: `now()`]
+}
+
+Table shop.orders {
+  order_id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > shop.users.user_id]
+  created_at timestamp [not null, default: `now()`]
+  total decimal(10,2) [not null]
+}
+
+Table shop.order_items {
+  order_id uuid [ref: > shop.orders.order_id]
+  product_id uuid [ref: > shop.products.product_id]
+  quantity int [not null]
+  price decimal(10,2) [not null]
+  indexes {
+    (order_id, product_id) [pk]
+  }
+}

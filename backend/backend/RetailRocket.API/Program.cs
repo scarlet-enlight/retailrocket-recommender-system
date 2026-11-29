@@ -151,7 +151,7 @@ builder.Services.AddRateLimiter(options =>
         {
             TokenLimit = rls.Global.TokenLimit,
             TokensPerPeriod = rls.Global.TokensPerPeriod,
-            ReplenishmentPeriod = TimeSpan.FromMinutes(rls.Global.RegenTimeMinutes),
+            ReplenishmentPeriod = TimeSpan.FromMinutes(rls.Global.RegenTimeSeconds),
             QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
             QueueLimit = rls.Global.QueueLimit,
             AutoReplenishment = rls.Global.AutoRegen

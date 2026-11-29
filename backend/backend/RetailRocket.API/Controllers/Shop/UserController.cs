@@ -206,7 +206,7 @@ public class UserController : ControllerBase
 
     [AllowAnonymous]
     [EnableRateLimiting("mail-service")]
-    [HttpPost("password-reset")]
+    [HttpPost("forgot-password")]
     public async Task<IActionResult> RequestPasswordReset([FromBody] RequestPasswordResetDto dto)
     {
         if (dto.Email is null || string.IsNullOrWhiteSpace(dto.Email))
@@ -241,13 +241,13 @@ public class UserController : ControllerBase
 
     [AllowAnonymous]
     [EnableRateLimiting("mail-service")]
-    [HttpPost("password-reset/confirm")]
+    [HttpPost("reset-password/confirm")]
     public async Task<IActionResult> ConfirmPasswordReset([FromBody] ConfirmPasswordResetDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Token) ||
             string.IsNullOrWhiteSpace(dto.NewPassword) ||
             string.IsNullOrWhiteSpace(dto.RepeatPassword))
-            throw new ValidationException("Token and new passwords are required.");
+            throw new ValidationException("New passwords are required.");
         
         if (dto.NewPassword.Length < 16 || dto.RepeatPassword.Length < 16)
             throw new ValidationException("Passwords must be at least 16 characters long.");

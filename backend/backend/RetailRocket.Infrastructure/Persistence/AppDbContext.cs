@@ -15,7 +15,6 @@ public class AppDbContext : DbContext
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
-    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Item> Items => Set<Item>();
@@ -23,6 +22,8 @@ public class AppDbContext : DbContext
     public DbSet<Event> Events => Set<Event>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<TransactionItem> TransactionItems => Set<TransactionItem>();
+    
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     
     public DbSet<RecommendationRule> RecommendationRules => Set<RecommendationRule>();
 

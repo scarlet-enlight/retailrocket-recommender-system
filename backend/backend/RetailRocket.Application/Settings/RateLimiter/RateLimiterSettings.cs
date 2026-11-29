@@ -18,7 +18,7 @@ public class GlobalSettings
 {
     [Range(1, 100000)] public int TokenLimit { get; set; }
     [Range(1, 100000)] public int TokensPerPeriod { get; set; }
-    [Range(1, 3600)]   public int RegenTimeMinutes { get; set; }
+    [Range(1, 3600)]   public int RegenTimeSeconds { get; set; }
     [Range(0, 1000)]   public int QueueLimit { get; set; }
     public bool AutoRegen { get; set; } = true;
 }

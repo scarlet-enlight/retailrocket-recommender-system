@@ -3,16 +3,16 @@ Automated tests for the ML recommendation service configuration,
 FastAPI endpoints, and Docker deployment settings.
 """
 
-from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 import uuid
 import warnings
+from pathlib import Path
+from unittest.mock import patch
 
-from fastapi import HTTPException
 import pandas as pd
+from fastapi import HTTPException
 
 # Add ml-service root to sys.path
 ML_SERVICE_ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +27,31 @@ class TestMLServiceAndDockerConfig(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
+        cls._tmp_dir = None
+        cls._original_csv_path = main_module.LOCAL_RULES_CSV_PATH
+
+        # Provide synthetic rules when running in CI without local data/processed/ CSV
+        if not main_module.LOCAL_RULES_CSV_PATH.exists():
+            cls._tmp_dir = tempfile.TemporaryDirectory()
+            fixture_csv = Path(cls._tmp_dir.name) / "recommendation_rules.csv"
+            pd.DataFrame(
+                {
+                    "if_item_id": [101, 102, 103, 104, 105],
+                    "then_item_id": [201, 202, 203, 204, 205],
+                    "support": [0.002, 0.0018, 0.0015, 0.0012, 0.001],
+                    "confidence": [0.45, 0.40, 0.35, 0.30, 0.25],
+                    "lift": [5.2, 4.8, 4.1, 3.5, 2.9],
+                }
+            ).to_csv(fixture_csv, index=False)
+            main_module.LOCAL_RULES_CSV_PATH = fixture_csv
+
         main_module.refresh_rules_cache()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        main_module.LOCAL_RULES_CSV_PATH = cls._original_csv_path
+        if cls._tmp_dir is not None:
+            cls._tmp_dir.cleanup()
 
     def test_health_endpoint(self) -> None:
         response = main_module.health_check()

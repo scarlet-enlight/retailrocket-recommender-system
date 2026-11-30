@@ -1,0 +1,37 @@
+Table historical.categories {
+  category_id int [pk]
+  parent_id int [ref: > historical.categories.category_id]
+  name varchar(200)
+}
+
+Table historical.items {
+  item_id int [pk]
+  category_id int [ref: > historical.categories.category_id]
+  available boolean
+}
+
+Table historical.visitors {
+  visitor_id int [pk]
+}
+
+Table historical.events {
+  event_id serial [pk]
+  visitor_id int [not null, ref: > historical.visitors.visitor_id]
+  item_id int [not null, ref: > historical.items.item_id]
+  event_type varchar(20) [not null, note: 'view | addtocart | transaction']
+  ts bigint [not null]
+}
+
+Table historical.transactions {
+  transaction_id int [pk]
+  visitor_id int [not null, ref: > historical.visitors.visitor_id]
+  ts bigint [not null]
+}
+
+Table historical.transaction_items {
+  transaction_id int [ref: > historical.transactions.transaction_id]
+  item_id int [ref: > historical.items.item_id]
+  indexes {
+    (transaction_id, item_id) [pk]
+  }
+}

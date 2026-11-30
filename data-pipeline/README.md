@@ -28,16 +28,15 @@ ELT pipeline that prepares the Retailrocket data for the recommendation system.
 - Python 3.12 and [uv](https://docs.astral.sh/uv/)
 - Docker (for PostgreSQL)
 - CSV files in `data/raw/`: `events.csv`, `item_properties_part1.csv`, `item_properties_part2.csv`, `category_tree.csv`
-- `database/.env` created from `database/.env.example`. `DB_PASSWORD` has to be set; the other values default to `localhost:5559`, database `retailrocket`, user `admin`.
+- `.env` in the repository root, created from `.env.example`. `DB_PASSWORD` has to be set; the other values default to `localhost:5559`, database `retailrocket`, user `admin`.
 
 ## Run
 
-Start PostgreSQL first (the schema is created from `database/init.sql`):
+Start PostgreSQL first (the schema is created from `database/init.sql`). Run from the repository root:
 
 ```bash
-cd database
 cp .env.example .env
-docker compose up -d
+docker compose up -d postgres
 ```
 
 Then run the pipeline:
@@ -56,22 +55,39 @@ The exit code is `0` on success and `1` on any failure.
 
 `data/processed/baskets.parquet` has 88,695 rows: 43,265 `session_cart` baskets and 17,672 `transaction` baskets.
 
+## Seed shop products
+
+Run after the pipeline and ML training (`uv run python src/train.py` in `ml-service`), so every recommendation rule has products:
+
+```bash
+cd data-pipeline
+uv run python -m data_pipeline.seed_shop             # default: 200 popular items
+uv run python -m data_pipeline.seed_shop --limit 100
+```
+
+Inserts all items referenced by `ml.recommendation_rules` plus the N most
+popular available items into `shop.products` (synthetic name and price).
+The script is idempotent and fails if any rule references a missing product.
+
+Re-running it after retraining may add a few new products (existing ones are
+never removed). For a fully reproducible state use `docker compose down -v`
+and repeat all steps.
+
 ## Reloading from scratch
 
 Recommended (deletes all data in the database):
 
 ```bash
-cd database
 docker compose down -v
-docker compose up -d
+docker compose up -d postgres
 ```
 
-Then run the pipeline again and retrain the ML service (`uv run python src/train.py` in `ml-service`).
+Then run the pipeline again and retrain the ML service (`uv run python src/train.py` in `ml-service`) and run the seed step.
 
 If you only want to reload `historical` without recreating the database, clear the dependent tables first, otherwise `load` stops with an error. Note that this also removes carts and order items, because they reference the products:
 
 ```bash
-docker exec -it retailrocker-postgres psql -U <DB_USER> -d <DB_NAME> \
+docker exec -it retailrocket-postgres psql -U <DB_USER> -d <DB_NAME> \
   -c "TRUNCATE ml.recommendation_rules, shop.products CASCADE;"
 ```
 

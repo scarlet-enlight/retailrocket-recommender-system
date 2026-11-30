@@ -4,10 +4,11 @@ Measures rule quality distributions, catalog coverage, and offline ranking
 metrics (Hit Rate@K, Precision@K, Recall@K) against a popularity baseline.
 """
 
-from collections import Counter
-from pathlib import Path
 import random
 import sys
+from collections import Counter
+from pathlib import Path
+
 import pandas as pd
 
 # Ensure ml-service root is on sys.path when executed directly
@@ -20,7 +21,6 @@ from src.config import (
     MIN_SUPPORT,
 )
 from src.pipeline import load_baskets, mine_association_rules
-
 
 # Data splitting and lookup helpers
 

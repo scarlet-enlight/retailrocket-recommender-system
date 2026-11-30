@@ -2,8 +2,8 @@
 using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
+using RetailRocket.Application.Interfaces.Services.Mail;
 using SmtpClient = MailKit.Net.Smtp.SmtpClient;
-using RetailRocket.Application.Interfaces.Mail;
 using RetailRocket.Domain.Exceptions;
 
 namespace RetailRocket.Application.Services.Mail;
@@ -34,9 +34,10 @@ public class MailerService : IMailerService
 
             using (var client = new SmtpClient())
             {
-                await client.ConnectAsync(_settings.Server, _settings.Port, SecureSocketOptions.StartTls);
+                await client.ConnectAsync(_settings.Server, _settings.Port, _settings.Security);
+                if (!string.IsNullOrEmpty(_settings.Username))
+                    await client.AuthenticateAsync(_settings.Username, _settings.Password);
                 await client.SendAsync(message);
-                await client.AuthenticateAsync(_settings.Username, _settings.Password);
                 await client.DisconnectAsync(true);
             }
         }

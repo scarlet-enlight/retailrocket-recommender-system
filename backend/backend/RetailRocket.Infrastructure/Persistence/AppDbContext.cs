@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RetailRocket.Domain.Entities.Historical;
 using RetailRocket.Domain.Entities.ML;
+using RetailRocket.Domain.Entities.Services;
 using RetailRocket.Domain.Entities.Shop;
 
 namespace RetailRocket.Infrastructure.Persistence;
@@ -21,6 +22,8 @@ public class AppDbContext : DbContext
     public DbSet<Event> Events => Set<Event>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<TransactionItem> TransactionItems => Set<TransactionItem>();
+    
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     
     public DbSet<RecommendationRule> RecommendationRules => Set<RecommendationRule>();
 

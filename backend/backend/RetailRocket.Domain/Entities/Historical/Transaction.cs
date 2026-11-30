@@ -7,10 +7,11 @@ public class Transaction
     public int transaction_id { get; }
     public int visitor_id { get; private set; }
     public Visitor? visitor { get; private set; }
-    public BigInteger ts { get; }
+    public long ts { get; }
 
-    public Transaction(int visitor_id, BigInteger ts)
+    public Transaction(int transaction_id, int visitor_id, long ts)
     {
+        this.transaction_id = transaction_id;
         this.visitor_id = visitor_id;
         this.ts = ts;
     }

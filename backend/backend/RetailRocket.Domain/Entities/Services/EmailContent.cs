@@ -1,4 +1,4 @@
-﻿namespace RetailRocket.Application.Services.Mail;
+﻿namespace RetailRocket.Domain.Entities.Services;
 
 public sealed record EmailContent
 {

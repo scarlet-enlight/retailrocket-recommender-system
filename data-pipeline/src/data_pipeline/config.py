@@ -6,7 +6,7 @@ from urllib.parse import quote
 from dotenv import load_dotenv
 
 ROOT_DIR = Path(__file__).resolve().parents[3]  # repo root
-load_dotenv(ROOT_DIR / "database" / ".env")  # shared with ml-service and Docker
+load_dotenv(ROOT_DIR / ".env")
 
 
 @dataclass(frozen=True)
@@ -20,7 +20,7 @@ class DBConfig:
     @property
     def connection_string(self) -> str:
         if not self.password:
-            raise RuntimeError("DB_PASSWORD is not set (see database/.env.example)")
+            raise RuntimeError("DB_PASSWORD is not set (see .env.example)")
         user = quote(self.user, safe="")
         password = quote(self.password, safe="")
         return f"postgresql://{user}:{password}@{self.host}:{self.port}/{self.name}"

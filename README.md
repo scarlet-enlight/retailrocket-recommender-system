@@ -46,6 +46,7 @@ diagram sources are in `docs/` (`*.dbml`, `dataflow.svg`).
 ├── database/            # Database schema (init.sql, single source of truth)
 ├── data-pipeline/       # ELT pipeline (see its README)
 ├── backend/             # E-commerce web backend (C# / .NET)
+├── frontend/            # E-commerce web frontend (React.js, Typescript, Bootstrap)
 └── ml-service/          # Association rule mining engine & REST API (Python)
 ```
 

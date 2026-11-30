@@ -28,6 +28,16 @@ public class ProductRepository : IProductRepository
         await _dbContext.Products
             .Include(p => p.item).ThenInclude(i => i.category).ThenInclude(c => c.parent_category)
             .FirstOrDefaultAsync(p => p.name == productName);
+    
+    public async Task<IEnumerable<Product>> GetByItemIdsAsync(IEnumerable<int> itemIds)
+    {
+        var ids = itemIds.ToList();
+        return await _dbContext.Products
+            .AsNoTracking()
+            .Include(p => p.item).ThenInclude(i => i.category).ThenInclude(c => c.parent_category)
+            .Where(p => ids.Contains(p.item_id))
+            .ToListAsync();
+    }
 
     public async Task AddAsync(Product product)
     {

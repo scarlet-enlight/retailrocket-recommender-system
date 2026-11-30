@@ -22,6 +22,9 @@ public class RecommendationRuleService
     public async Task<IEnumerable<RecommendationRule>> GetRecommendationRulesByResultItemAsync(int id) =>
         await _recommendationRuleRepository.GetByThenItemIdAsync(id);
     
+    public async Task<IEnumerable<RecommendationRule>> GetTopRecommendationRulesAsync(int ifItemId, double minLift, int take) =>
+        await _recommendationRuleRepository.GetTopByIfItemIdAsync(ifItemId, minLift, take);
+    
     public async Task AddRecommendationRuleAsync(RecommendationRule recommendationRule) => 
         await _recommendationRuleRepository.AddAsync(recommendationRule);
     

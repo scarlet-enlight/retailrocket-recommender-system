@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetailRocket.Application.DTOs.Request.Shop.Products;
 using RetailRocket.Application.DTOs.Response.Shop.Products;
+using RetailRocket.Application.Services.Recommendation;
 using RetailRocket.Application.Services.Shop;
 using RetailRocket.Domain.Entities.Shop;
 using RetailRocket.Domain.Exceptions;
@@ -14,11 +15,13 @@ namespace RetailRocket.API.Controllers.Shop;
 public class ProductController : ControllerBase
 {
     private readonly ProductService _productService;
+    private readonly ProductRecommendationService _recommendationService;
     private readonly IMapper _mapper;
 
-    public ProductController(ProductService productService, IMapper mapper)
+    public ProductController(ProductService productService, ProductRecommendationService recommendationService, IMapper mapper)
     {
         _productService = productService;
+        _recommendationService = recommendationService;
         _mapper = mapper;
     }
 
@@ -55,6 +58,22 @@ public class ProductController : ControllerBase
         if (product is null)
             throw new NotFoundException($"Product {name} not found.");
         return Ok(_mapper.Map<ProductResponseDto>(product)); 
+    }
+    
+    [AllowAnonymous]
+    [HttpGet("{id}/recommendations")]
+    public async Task<IActionResult> GetRecommendations(Guid id, [FromQuery] int limit = 5)
+    {
+        if (id == Guid.Empty)
+            throw new ValidationException("Product ID is required.");
+
+        var product = await _productService.GetProductAsync(id);
+        if (product is null)
+            throw new NotFoundException("Product not found.");
+
+        limit = Math.Clamp(limit, 1, 10);
+        var recommended = await _recommendationService.GetForProductAsync(product, limit);
+        return Ok(_mapper.Map<IEnumerable<ProductResponseDto>>(recommended));
     }
 
     [Authorize]

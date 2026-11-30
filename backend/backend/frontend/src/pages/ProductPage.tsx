@@ -4,6 +4,7 @@ import type { Product } from "../interfaces/product.ts";
 import { loadProduct } from "../api/loadProduct.ts";
 import { getErrorMessage } from "../api/getErrorMessage.ts";
 import axios from "axios";
+import RecommendedProducts from "../components/RecommendedProducts.tsx";
 
 const DEFAULT_IMAGE = "/images/default-image.jpeg";
 
@@ -62,13 +63,14 @@ const ProductPage = () => {
                         <p>{product.price.toFixed(2)} PLN</p>
 
                         <p className={product.isAvailable ? "text-success" : "text-danger"}>
-                            {/*perhaps we could ass to products how many are there in stock?*/}
-                            {product.isAvailable ? `In Stock - ${product.stock} pcs` : "Currently unavailable"}
+                            {/*perhaps we could pass to products how many are there in stock?*/}
+                            {product.isAvailable ? `In Stock -  pcs` : "Currently unavailable"}
                         </p>
                         <button type="button" className="btn btn-primary" disabled={!product.isAvailable}>
                             Add to cart
                         </button>
                     </div>
+                    <RecommendedProducts productId={product.productId} />
                 </article>
             )}
         </div>

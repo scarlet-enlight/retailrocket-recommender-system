@@ -278,7 +278,6 @@ public class UserController : ControllerBase
             string.IsNullOrWhiteSpace(dto.RepeatPassword))
             throw new ValidationException("Old password and new passwords are required.");
         
-        var prevHash = _passwordHasherService.Hash(dto.OldPassword);
         if (!_passwordHasherService.Verify(user.password_hash, dto.OldPassword))
             throw new ValidationException("Invalid credentials.");
 

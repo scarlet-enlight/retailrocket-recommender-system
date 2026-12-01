@@ -29,6 +29,9 @@ export default function Layout() {
                                 </button>
                             </div>
                         </form>
+                        <div className="align-items-end justify-content-end">
+                            <Link to="/cart" className="btn btn-primary btn-md">My Carts</Link>
+                        </div>
                         <nav className="d-flex align-items-center gap-3">
                             {loading ? null : user ? (
                                 <>

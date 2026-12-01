@@ -2,23 +2,24 @@
 Core Apriori pipeline functions for loading shopping baskets and mining association rules.
 """
 
-from pathlib import Path
 import sys
 import warnings
+from pathlib import Path
+
 import pandas as pd
-from mlxtend.preprocessing import TransactionEncoder
 from mlxtend.frequent_patterns import apriori, association_rules
+from mlxtend.preprocessing import TransactionEncoder
 
 # Ensure ml-service root is on sys.path when executed directly
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.config import (
-    PROCESSED_BASKETS_PATH,
-    RAW_EVENTS_PATH,
     BASKET_TYPE,
-    MIN_SUPPORT,
     MIN_CONFIDENCE,
     MIN_LIFT,
+    MIN_SUPPORT,
+    PROCESSED_BASKETS_PATH,
+    RAW_EVENTS_PATH,
 )
 
 VALID_BASKET_TYPES = ("session_cart", "transaction")

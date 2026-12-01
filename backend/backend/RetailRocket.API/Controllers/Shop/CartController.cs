@@ -123,10 +123,13 @@ public class CartController : ControllerBase
         if (dto.ProductId != cart.product_id)
             throw new ValidationException("The product of a cart item can't be changed. Remove it and add another.");
         
+        Console.WriteLine(67);
         var product = await _productService.GetProductAsync(dto.ProductId);
         if (product is null)
             throw new NotFoundException("Product not found.");
+        Console.WriteLine(1);
         cart.UpdateProduct(dto.ProductId);
+        Console.WriteLine(25);
         
         if (dto.Quantity < 1)
             throw new ValidationException("Quantity of this product must be greater than 0.");

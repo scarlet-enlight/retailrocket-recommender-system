@@ -35,7 +35,7 @@ public class ProductRepository : IProductRepository
         return await _dbContext.Products
             .AsNoTracking()
             .Include(p => p.item).ThenInclude(i => i.category).ThenInclude(c => c.parent_category)
-            .Where(p => ids.Contains(p.item_id))
+            .Where(p => ids.Contains(p.item_id) && p.item.available)
             .ToListAsync();
     }
 

@@ -14,5 +14,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasOne(o => o.user).WithMany().HasForeignKey(o => o.user_id);
         builder.Property(o => o.created_at).HasDefaultValueSql("NOW()");
         builder.Property(o => o.total).HasColumnType("decimal(10,2)");
+        builder.HasMany(o => o.items).WithOne(i => i.order).HasForeignKey(i => i.order_id);
+        builder.Navigation(o => o.items).UsePropertyAccessMode(PropertyAccessMode.Field);
+
     }
 }

@@ -23,4 +23,8 @@
       <EmbeddedResource Include="Mail\Templates\**\*.txt" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="DTOs\Request\Shop\Orders\" />
+    </ItemGroup>
+
 </Project>

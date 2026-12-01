@@ -59,23 +59,49 @@ public class CartController : ControllerBase
     }
 
     [Authorize]
-    [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CartCreateRequestDto createRequestDto)
+    [HttpGet("me")]
+    public async Task<IActionResult> GetMine()
     {
         var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userIdClaim is null)
-            throw new AuthenticationException("You must be logged in order to add new carts.");
+            throw new AuthenticationException("You must be logged in to view your carts.");
         var userId = Guid.Parse(userIdClaim);
 
-        if (createRequestDto.ProductId == Guid.Empty)
-            throw new ValidationException("A selected product is required.");
-        
-        if (createRequestDto.Quantity < 1)
-            throw new ValidationException("Quantity of this product must be greater than 0.");
-        
-        var cart = new Cart(userId, createRequestDto.ProductId, createRequestDto.Quantity);
-        await _cartService.AddCartAsync(cart);
+        var carts = await _cartService.GetCartsByUserAsync(userId);
+        return Ok(_mapper.Map<IEnumerable<CartResponseDto>>(carts));
+    }
 
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CartCreateRequestDto dto)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdClaim is null)
+            throw new AuthenticationException("You must be logged in to add new carts.");
+        var userId = Guid.Parse(userIdClaim);
+        
+        if (dto.ProductId == Guid.Empty)
+            throw new ValidationException("A selected product is required.");
+        if (dto.Quantity < 1)
+            throw new ValidationException("Quantity of this product must be greater than 0.");
+
+        var product = await _productService.GetProductAsync(dto.ProductId)
+            ?? throw new NotFoundException("Product not found.");
+        if (!product.item.available)
+            throw new ValidationException($"{product.name} is currently available.");
+        
+        var existing = (await _cartService.GetCartsByUserAsync(userId))
+            .FirstOrDefault(c => c.product_id == dto.ProductId);
+
+        if (existing is not null)
+        {
+            existing.UpdateQuantity(existing.quantity + dto.Quantity);
+            await _cartService.UpdateCartAsync(existing);
+            return Ok(_mapper.Map<CartResponseDto>(await _cartService.GetCartAsync(existing.cart_id)));
+        }
+        
+        var cart = new Cart(userId, dto.ProductId, dto.Quantity);
+        await _cartService.AddCartAsync(cart);
         var created = await _cartService.GetCartAsync(cart.cart_id);
         return CreatedAtAction(nameof(GetById), new { id = cart.cart_id },
             _mapper.Map<CartResponseDto>(created));
@@ -83,23 +109,28 @@ public class CartController : ControllerBase
 
     [Authorize]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] CartUpdateRequestDto updateRequestDto)
+    public async Task<IActionResult> Update(Guid id, [FromBody] CartUpdateRequestDto dto)
     {
-        if (id == Guid.Empty)
-            throw new ValidationException("Cart ID is required.");
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdClaim is null)
+            throw new AuthenticationException("You must be logged in to add new carts.");
+        var userId = Guid.Parse(userIdClaim);
         
         var cart = await _cartService.GetCartAsync(id);
-        if (cart is null) 
+        if (cart is null || cart.user_id != userId) 
             throw new NotFoundException("Cart not found.");
         
-        var product = await _productService.GetProductAsync(updateRequestDto.ProductId);
+        if (dto.ProductId != cart.product_id)
+            throw new ValidationException("The product of a cart item can't be changed. Remove it and add another.");
+        
+        var product = await _productService.GetProductAsync(dto.ProductId);
         if (product is null)
             throw new NotFoundException("Product not found.");
-        cart.UpdateProduct(updateRequestDto.ProductId);
+        cart.UpdateProduct(dto.ProductId);
         
-        if (updateRequestDto.Quantity < 1)
+        if (dto.Quantity < 1)
             throw new ValidationException("Quantity of this product must be greater than 0.");
-        cart.UpdateQuantity(updateRequestDto.Quantity);
+        cart.UpdateQuantity(dto.Quantity);
         
         await _cartService.UpdateCartAsync(cart);
         return NoContent();
@@ -109,11 +140,16 @@ public class CartController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdClaim is null)
+            throw new AuthenticationException("You must be logged in to add new carts.");
+        var userId = Guid.Parse(userIdClaim);
+        
         if (id == Guid.Empty)
             throw new ValidationException("Cart ID is required.");
         
         var cart = await _cartService.GetCartAsync(id);
-        if (cart is null)
+        if (cart is null || cart.user_id != userId)
             throw new NotFoundException("Cart not found.");
         await _cartService.DeleteCartAsync(id);
         return NoContent();

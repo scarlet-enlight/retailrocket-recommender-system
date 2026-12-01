@@ -78,20 +78,20 @@ public class ProductController : ControllerBase
 
     [Authorize]
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] ProductCreateRequestDto createRequestDto)
+    public async Task<IActionResult> Create([FromBody] ProductCreateRequestDto dto)
     {
         // we need to create new services for items and categories if we want to keep in check product entities checks
-        if (createRequestDto.ItemId < 1)
+        if (dto.ItemId < 1)
             throw new ValidationException("Item ID must be greater than zero.");
-        if (string.IsNullOrWhiteSpace(createRequestDto.Name))
+        if (string.IsNullOrWhiteSpace(dto.Name))
             throw new ValidationException("Product's name is required.");
-        if (createRequestDto.Price <= 0)
+        if (dto.Price <= 0)
             throw new ValidationException("Price must be greater than zero.");
-        if (createRequestDto.CategoryId < 1)
+        if (dto.CategoryId < 1)
             throw new ValidationException("Category ID must be greater than zero.");
         
-        var product = new Product(createRequestDto.ItemId, createRequestDto.Name,
-            createRequestDto.Price, createRequestDto.CategoryId);
+        var product = new Product(dto.ItemId, dto.Name,
+            dto.Price, dto.CategoryId);
         await _productService.CreateProductAsync(product);
         
         var created = await _productService.GetProductAsync(product.product_id);
@@ -101,7 +101,7 @@ public class ProductController : ControllerBase
 
     [Authorize]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] ProductUpdateRequestDto updateRequestDto)
+    public async Task<IActionResult> Update(Guid id, [FromBody] ProductUpdateRequestDto dto)
     {
         if (id == Guid.Empty)
             throw new ValidationException("Product ID is required.");
@@ -111,18 +111,18 @@ public class ProductController : ControllerBase
             throw new NotFoundException("Product not found.");
         
         // we need to create new services for items and categories if we want to keep in check product entities checks
-        if (updateRequestDto.ItemId < 1)
+        if (dto.ItemId < 1)
             throw new ValidationException("Item ID must be greater than zero.");
-        product.UpdateItem(updateRequestDto.ItemId);
-        if (string.IsNullOrWhiteSpace(updateRequestDto.Name))
+        product.UpdateItem(dto.ItemId);
+        if (string.IsNullOrWhiteSpace(dto.Name))
             throw new ValidationException("Product's name is required.");
-        product.UpdateName(updateRequestDto.Name);
-        if (updateRequestDto.Price <= 0)
+        product.UpdateName(dto.Name);
+        if (dto.Price <= 0)
             throw new ValidationException("Price must be greater than zero.");
-        product.UpdatePrice(updateRequestDto.Price);
-        if (updateRequestDto.CategoryId < 1)
+        product.UpdatePrice(dto.Price);
+        if (dto.CategoryId < 1)
             throw new ValidationException("Category ID must be greater than zero.");
-        product.UpdateCategory(updateRequestDto.CategoryId);
+        product.UpdateCategory(dto.CategoryId);
         
         await _productService.UpdateProductAsync(product);
         return NoContent();

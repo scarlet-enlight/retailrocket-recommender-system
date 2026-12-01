@@ -19,6 +19,7 @@ using RetailRocket.Application.Mappings.Short;
 using RetailRocket.Application.Services.HashGen;
 using RetailRocket.Application.Services.Mail;
 using RetailRocket.Application.Services.PasswordReset;
+using RetailRocket.Application.Services.Purchase;
 using RetailRocket.Application.Services.Recommendation;
 using RetailRocket.Application.Services.Security;
 using RetailRocket.Application.Services.WebAccess;
@@ -61,6 +62,7 @@ builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<RecommendationRuleService>();
 builder.Services.AddScoped<PasswordResetService>();
 builder.Services.AddScoped<ProductRecommendationService>();
+builder.Services.AddScoped<CheckoutService>();
 
 // Singletons
 builder.Services.AddSingleton<JwtTokenService>();

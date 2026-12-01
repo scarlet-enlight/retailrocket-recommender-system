@@ -64,7 +64,8 @@ CREATE TABLE shop.cart (
     user_id    UUID NOT NULL REFERENCES shop.users(user_id),
     product_id UUID NOT NULL REFERENCES shop.products(product_id),
     quantity   INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
-    added_at   TIMESTAMP NOT NULL DEFAULT NOW()
+    added_at   TIMESTAMP NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_carts_user_product UNIQUE (user_id, product_id)
 );
 
 CREATE TABLE shop.orders (

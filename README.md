@@ -46,7 +46,7 @@ diagram sources are in `docs/` (`*.dbml`, `dataflow.svg`).
 ├── database/            # Database schema (init.sql, single source of truth)
 ├── data-pipeline/       # ELT pipeline (see its README)
 ├── backend/             # E-commerce web backend (C# / .NET)
-└── ml-service/          # Association rule mining engine & REST API (Python)
+└── ml-service/          # Association rule mining engine & REST API (Python, see its README)
 ```
 
 ## Quick Start (Local Database Deployment)
@@ -69,7 +69,7 @@ diagram sources are in `docs/` (`*.dbml`, `dataflow.svg`).
     docker compose up -d
     ```
 
-    The database will be automatically initialized using `init.sql`. You can connect via DBeaver or any other client using the credentials defined in your local `.env` file (default values):
+    The database will be automatically initialized using `init.sql`, and `ml-service` will start on port `8000` inside the Docker network (exposed internally for the backend, not published to the host). You can connect to PostgreSQL via DBeaver or any other client using the credentials defined in your local `.env` file (default values):
 
     - Host: `localhost`
     - Port: `5559` (or whatever you set as `DB_HOST_PORT` in `.env`)
@@ -81,7 +81,7 @@ diagram sources are in `docs/` (`*.dbml`, `dataflow.svg`).
    - Ensure the `data/raw/` and `data/processed/` folders exist in the project root.
    - Download the raw Retailrocket CSV files from the team's Google Drive (link shared in chat) and place them inside `data/raw/`.
 
-4. **Load Data, Train and Seed** (details in [`data-pipeline/README.md`](data-pipeline/README.md)):
+4. **Load Data, Train and Seed** (details in [`data-pipeline/README.md`](data-pipeline/README.md) and [`ml-service/README.md`](ml-service/README.md)):
 
     Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
     

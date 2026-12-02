@@ -122,29 +122,29 @@ public class UserController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] UserCreateRequestDto createRequestDto)
+    public async Task<IActionResult> Create([FromBody] UserCreateRequestDto dto)
     {
-        if (string.IsNullOrWhiteSpace(createRequestDto.Username)
-            || string.IsNullOrWhiteSpace(createRequestDto.Email) 
-            || string.IsNullOrWhiteSpace(createRequestDto.Password))
+        if (string.IsNullOrWhiteSpace(dto.Username)
+            || string.IsNullOrWhiteSpace(dto.Email) 
+            || string.IsNullOrWhiteSpace(dto.Password))
             throw new ValidationException("Username, email and password are required.");
         
-        var existingUser = await _userService.GetUserByUsernameAsync(createRequestDto.Username);
+        var existingUser = await _userService.GetUserByUsernameAsync(dto.Username);
         if (existingUser is not null) 
             throw new ValidationException("Username already exists.");
         
-        var existingEmail = await _userService.GetUserByEmailAsync(createRequestDto.Email);
+        var existingEmail = await _userService.GetUserByEmailAsync(dto.Email);
         if (existingEmail is not null) 
             throw new ValidationException("Email already exists.");
 
-        if (createRequestDto.Password.Length < 16)
+        if (dto.Password.Length < 16)
             throw new ValidationException("The password's length must be at least 16 characters long.");
         
-        var hash = _passwordHasherService.Hash(createRequestDto.Password);
-        if (!_passwordHasherService.Verify(hash, createRequestDto.Password))
+        var hash = _passwordHasherService.Hash(dto.Password);
+        if (!_passwordHasherService.Verify(hash, dto.Password))
             throw new AuthenticationException("Something wrong has occured during signing in. Please sign in again.");
         
-        var user = new User(createRequestDto.Username, createRequestDto.Email, hash);
+        var user = new User(dto.Username, dto.Email, hash);
         await _userService.AddUserAsync(user);
 
         var created = await _userService.GetUserAsync(user.user_id);
@@ -301,7 +301,7 @@ public class UserController : ControllerBase
     
     [Authorize]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update([FromBody] UserUpdateRequestDto updateRequestDto)
+    public async Task<IActionResult> Update([FromBody] UserUpdateRequestDto dto)
     {
         var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!Guid.TryParse(idClaim, out var userId))
@@ -315,13 +315,13 @@ public class UserController : ControllerBase
             throw new NotFoundException("User not found.");
 
         // WTF is this logic? What did I write here? Gotta change it ASAP.
-        if (updateRequestDto.Username == user.username)
+        if (dto.Username == user.username)
             throw new ValidationException("You cannot change your username.");
         
-        if (!string.IsNullOrWhiteSpace(updateRequestDto.Username)) 
-            user.UpdateUsername(updateRequestDto.Username);
-        if (!string.IsNullOrWhiteSpace(updateRequestDto.Email))
-            user.UpdateEmail(updateRequestDto.Email);
+        if (!string.IsNullOrWhiteSpace(dto.Username)) 
+            user.UpdateUsername(dto.Username);
+        if (!string.IsNullOrWhiteSpace(dto.Email))
+            user.UpdateEmail(dto.Email);
         
         await _userService.UpdateUserAsync(user);
         return NoContent();

@@ -17,3 +17,8 @@ export async function getRandomProducts(signal?: AbortSignal): Promise<Product[]
     res.data = shuffleProducts(res.data);
     return res.data;
 }
+
+export async function getRecommendations(productId: string, signal?: AbortSignal): Promise<Product[]> {
+    const res = await api.get<Product[]>(`/product/${productId}/recommendations`, { signal });
+    return res.data;
+}

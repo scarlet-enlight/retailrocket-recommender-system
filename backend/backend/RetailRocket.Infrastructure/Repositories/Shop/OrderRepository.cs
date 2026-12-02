@@ -17,6 +17,7 @@ public class OrderRepository : IOrderRepository
     public async Task<Order?> GetByIdAsync(Guid id) =>
         await _dbContext.Orders
             .Include(o => o.user)
+            .Include(o => o.items).ThenInclude(i => i.product)
             .FirstOrDefaultAsync(o => o.order_id == id);
 
     public async Task<IEnumerable<Order>> GetByUserIdAsync(Guid userId) =>
@@ -31,13 +32,10 @@ public class OrderRepository : IOrderRepository
         await _dbContext.SaveChangesAsync();
     }
     
-    // For total price update only (WIP)
-    public async Task UpdateTotal(Guid id, decimal total)
+    public async Task AddWithItemsAsync(Order order, IEnumerable<Cart> cartRows)
     {
-        var order = await GetByIdAsync(id);
-        if (order is null) return;
-        order.UpdateTotal(total);
-        _dbContext.Orders.Update(order);
+        await _dbContext.Orders.AddAsync(order);
+        _dbContext.Carts.RemoveRange(cartRows);
         await _dbContext.SaveChangesAsync();
     }
 

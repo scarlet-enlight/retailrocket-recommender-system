@@ -39,6 +39,15 @@ public class RecommendationRuleRepository : IRecommendationRuleRepository
             .Include(rr => rr.then_item).ThenInclude(i => i.category).ThenInclude(c => c.parent_category)
             .Where(rr => rr.then_item_id == thenItemId)
             .ToListAsync();
+    
+    public async Task<IEnumerable<RecommendationRule>> GetTopByIfItemIdAsync(int ifItemId, double minLift, int take) =>
+        await _dbContext.RecommendationRules
+            .AsNoTracking()
+            .Where(rr => rr.if_item_id == ifItemId && rr.then_item_id != ifItemId && rr.lift > minLift)
+            .OrderByDescending(rr => rr.lift)
+            .ThenByDescending(rr => rr.confidence)
+            .Take(take)
+            .ToListAsync();
 
     public async Task AddAsync(RecommendationRule recommendationRule)
     {

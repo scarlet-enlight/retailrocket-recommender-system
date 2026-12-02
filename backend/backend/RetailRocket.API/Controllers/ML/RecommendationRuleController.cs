@@ -80,29 +80,29 @@ public class RecommendationRuleController : ControllerBase
 
     [Authorize]
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] RecommendationRuleCreateRequestDto createRequestDto)
+    public async Task<IActionResult> Create([FromBody] RecommendationRuleCreateRequestDto dto)
     {
-        if (createRequestDto.IfItemId < 1 || createRequestDto.ThenItemId < 1)
+        if (dto.IfItemId < 1 || dto.ThenItemId < 1)
             throw new ValidationException("Recommendation Rule Items must be greater than 0.");
 
-        if (!IsProvided(createRequestDto.Support) || !IsProvided(createRequestDto.Confidence) || !IsProvided(createRequestDto.Lift))
+        if (!IsProvided(dto.Support) || !IsProvided(dto.Confidence) || !IsProvided(dto.Lift))
             throw new ValidationException("Support, Confidence and Lift values are required.");
         
-        if (createRequestDto.Support < 0 || createRequestDto.Support > 1) 
+        if (dto.Support < 0 || dto.Support > 1) 
             throw new ValidationException("Recommendation Rule's Support value must be between 0 and 1.");
         
-        if (createRequestDto.Confidence < 0 || createRequestDto.Confidence > 1)
+        if (dto.Confidence < 0 || dto.Confidence > 1)
             throw new ValidationException("Recommendation Rule's Confidence value must be between 0 and 1.");
         
-        if (createRequestDto.Lift < 0)
+        if (dto.Lift < 0)
             throw new ValidationException("Recommendation Rule's Lift value must be greater than 0.");
         
         var recommendationRule = new RecommendationRule(
-            createRequestDto.IfItemId,
-            createRequestDto.ThenItemId,
-            createRequestDto.Support,
-            createRequestDto.Confidence,
-            createRequestDto.Lift
+            dto.IfItemId,
+            dto.ThenItemId,
+            dto.Support,
+            dto.Confidence,
+            dto.Lift
             );
         await _recommendationRuleService.AddRecommendationRuleAsync(recommendationRule);
 
@@ -114,7 +114,7 @@ public class RecommendationRuleController : ControllerBase
     
     [Authorize]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] RecommendationRuleRequestDto updateRequestDto)
+    public async Task<IActionResult> Update(Guid id, [FromBody] RecommendationRuleRequestDto dto)
     {
         if (id == Guid.Empty)
             throw new ValidationException("Recommendation Rule ID is required.");
@@ -123,36 +123,36 @@ public class RecommendationRuleController : ControllerBase
         if (recommendationRule is null)
             throw new NotFoundException("Recommendation Rule not found.");
 
-        if (updateRequestDto.IfItemId < 1)
+        if (dto.IfItemId < 1)
             throw new ValidationException("Required Item's ID must be greater than 0.");
-        if (updateRequestDto.ThenItemId < 1)
+        if (dto.ThenItemId < 1)
             throw new ValidationException("Target Item's ID must be greater than 0.");
         
-        recommendationRule.UpdateRequiredItem(updateRequestDto.IfItemId);
-        recommendationRule.UpdateTargetItem(updateRequestDto.ThenItemId);
+        recommendationRule.UpdateRequiredItem(dto.IfItemId);
+        recommendationRule.UpdateTargetItem(dto.ThenItemId);
 
-        if (IsProvided(updateRequestDto.Support))
+        if (IsProvided(dto.Support))
         {
-            if (updateRequestDto.Support < 0 || updateRequestDto.Support > 1)
+            if (dto.Support < 0 || dto.Support > 1)
                 throw new ValidationException("Support must be between 0 and 1.");
-            if (HasChanged(updateRequestDto.Support, recommendationRule.support))
-                recommendationRule.UpdateSupportValue(updateRequestDto.Support);
+            if (HasChanged(dto.Support, recommendationRule.support))
+                recommendationRule.UpdateSupportValue(dto.Support);
         }
 
-        if (IsProvided(updateRequestDto.Confidence))
+        if (IsProvided(dto.Confidence))
         {
-            if (updateRequestDto.Confidence < 0 || updateRequestDto.Confidence > 1)
+            if (dto.Confidence < 0 || dto.Confidence > 1)
                 throw new ValidationException("Confidence must be between 0 and 1.");
-            if (HasChanged(updateRequestDto.Confidence, recommendationRule.confidence))
-                recommendationRule.UpdateConfidenceValue(updateRequestDto.Confidence);
+            if (HasChanged(dto.Confidence, recommendationRule.confidence))
+                recommendationRule.UpdateConfidenceValue(dto.Confidence);
         }
 
-        if (IsProvided(updateRequestDto.Lift))
+        if (IsProvided(dto.Lift))
         {
-            if (updateRequestDto.Lift < 0)
+            if (dto.Lift < 0)
                 throw new ValidationException("Lift must be greater than 0.");
-            if (HasChanged(updateRequestDto.Lift, recommendationRule.lift))
-                recommendationRule.UpdateLiftValue(updateRequestDto.Lift);
+            if (HasChanged(dto.Lift, recommendationRule.lift))
+                recommendationRule.UpdateLiftValue(dto.Lift);
         }
         
         await _recommendationRuleService.UpdateRecommendationRuleAsync(recommendationRule);

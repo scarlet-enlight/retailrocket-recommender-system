@@ -59,6 +59,11 @@ services:
       Smtp__Username: "${SMTP_USER:-}"
       Smtp__Password: "${SMTP_PASSWORD:-}"
       Smtp__Security: "${SMTP_SECURITY:-None}"
+      Jwt__Key: "${JWT_KEY}"
+      Jwt__Issuer: "${JWT_ISSUER:-RetailRocket.API}"
+      Jwt__Audience: "${JWT_AUDIENCE:-RetailRocket.Client}"
+      Jwt__ExpiryMinutesDefault: "${JWT_EXPIRY_DEFAULT:-60}"
+      Jwt__ExpiryMinutesRememberMe: "${JWT_EXPIRY_REMEMBER_ME:-10080}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

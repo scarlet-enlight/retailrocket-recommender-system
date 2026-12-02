@@ -22,6 +22,50 @@ import src.main as main_module
 from src.pipeline import load_baskets
 
 
+def _extract_compose_service_block(compose_text: str, service_name: str) -> str:
+    """Return the YAML block for a single service under top-level `services:`."""
+    in_services = False
+    service_indent: int | None = None
+    collecting = False
+    collected: list[str] = []
+
+    for line in compose_text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            if collecting:
+                collected.append(line)
+            continue
+
+        indent = len(line) - len(line.lstrip(" "))
+        uncommented = line.split("#", 1)[0].strip()
+
+        if not in_services:
+            if indent == 0 and uncommented == "services:":
+                in_services = True
+            continue
+
+        if indent == 0:
+            break
+
+        if service_indent is None:
+            service_indent = indent
+
+        if collecting:
+            if indent <= service_indent:
+                break
+            collected.append(line)
+        elif indent == service_indent and uncommented == f"{service_name}:":
+            collecting = True
+            collected.append(line)
+
+    if not collected:
+        raise AssertionError(
+            f"Service '{service_name}' not found under 'services:' in docker-compose.yml"
+        )
+
+    return "\n".join(collected)
+
+
 class TestMLServiceAndDockerConfig(unittest.TestCase):
     """Verify FastAPI endpoints, API key protection, and Docker configuration."""
 
@@ -111,15 +155,56 @@ class TestMLServiceAndDockerConfig(unittest.TestCase):
 
         compose_text = compose_path.read_text(encoding="utf-8")
         self.assertIn("pg_isready", compose_text)
-        self.assertIn("ml-service:", compose_text)
-        self.assertIn("ML_HOST: 0.0.0.0", compose_text)
-        self.assertIn('expose:\n      - "8000"', compose_text)
-        self.assertIn("./data:/app/data", compose_text)
-        self.assertIn("condition: service_healthy", compose_text)
 
-        # Ensure ml-service does not publish port 8000 to the host
-        ml_section = compose_text.split("ml-service:", maxsplit=1)[1]
+        ml_section = _extract_compose_service_block(compose_text, "ml-service")
+        self.assertIn("ML_HOST: 0.0.0.0", ml_section)
+        self.assertIn('expose:\n      - "8000"', ml_section)
+        self.assertIn("./data:/app/data", ml_section)
+        self.assertIn("condition: service_healthy", ml_section)
+
+        # Ensure ml-service does not publish host ports
+        has_ports = any(
+            line.strip().startswith("ports:") for line in ml_section.splitlines()
+        )
+        self.assertFalse(has_ports, "ml-service must not publish host ports")
+
+    def test_compose_service_block_isolates_ml_service_ports(self) -> None:
+        sample_compose = (
+            "name: retailrocket\n"
+            "services:\n"
+            "  backend:\n"
+            "    ports:\n"
+            '      - "7228:7228"\n'
+            "    depends_on:\n"
+            "      ml-service:\n"
+            "        condition: service_started\n"
+            "  ml-service:\n"
+            "    expose:\n"
+            '      - "8000"\n'
+            "  frontend:\n"
+            "    ports:\n"
+            '      - "3000:80"\n'
+            "volumes:\n"
+            "  pgdata:\n"
+        )
+        ml_section = _extract_compose_service_block(sample_compose, "ml-service")
+        self.assertIn('expose:\n      - "8000"', ml_section)
         self.assertNotIn("ports:", ml_section)
+        self.assertNotIn("frontend:", ml_section)
+
+        bad_compose = (
+            "services:\n"
+            "  ml-service:\n"
+            "    ports:\n"
+            '      - "8000:8000"\n'
+            "  frontend:\n"
+            "    ports:\n"
+            '      - "3000:80"\n'
+        )
+        bad_section = _extract_compose_service_block(bad_compose, "ml-service")
+        self.assertTrue(
+            any(line.strip().startswith("ports:") for line in bad_section.splitlines())
+        )
 
     def test_load_baskets_rejects_unknown_or_missing_basket_type(self) -> None:
         with self.assertRaises(ValueError) as ctx:

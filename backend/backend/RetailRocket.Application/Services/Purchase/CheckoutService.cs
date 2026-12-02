@@ -30,7 +30,7 @@ public class CheckoutService
             var product = await _productService.GetProductAsync(row.product_id)
                           ?? throw new NotFoundException("A product in your cart no longer exists.");
             if (!product.item.available)
-                throw new ValidationException($"{product.name} is currently available.");
+                throw new ValidationException($"{product.name} is currently unavailable.");
             if (product.price is null or <= 0)
                 throw new ValidationException($"{product.name} has no valid price.");
             

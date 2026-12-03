@@ -90,6 +90,8 @@ builder.Services.AddOptions<SmtpSettings>().BindConfiguration(SmtpSettings.Secti
 builder.Services.AddOptions<WebAccessSettings>().BindConfiguration(WebAccessSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<RateLimiterSettings>().BindConfiguration(RateLimiterSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 
+var web = builder.Configuration.GetSection(WebAccessSettings.SectionName).Get<WebAccessSettings>()
+          ?? throw new InvalidOperationException("Missing 'Frontend' configuration section.");
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
           ?? throw new InvalidOperationException("Missing 'Jwt' configuration section.");
 var rls = builder.Configuration.GetSection(RateLimiterSettings.SectionName).Get<RateLimiterSettings>()
@@ -100,7 +102,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowSpecificOrigin", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(web.BaseUrl)
             .WithMethods("GET", "POST", "PUT", "DELETE")
             .AllowAnyHeader()
             .AllowCredentials();

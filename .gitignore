@@ -248,3 +248,7 @@ appsettings*.json
 
 # Editor / tool backups
 *.bkp
+
+# Frontend
+node_modules/
+dist/

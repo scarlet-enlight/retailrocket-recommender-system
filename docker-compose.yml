@@ -42,6 +42,49 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
-
+    
+  backend:
+    build:
+      context: ./web/backend
+      dockerfile: RetailRocket.API/Dockerfile
+    container_name: retailrocket-backend
+    ports:
+      - "7228:7228"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}"
+      Frontend__BaseUrl: "http://localhost:3000"
+      Smtp__Server: "${SMTP_SERVER:-host.docker.internal}"
+      Smtp__Port: "${SMTP_PORT:-2525}"
+      Smtp__Username: "${SMTP_USER:-}"
+      Smtp__Password: "${SMTP_PASSWORD:-}"
+      Smtp__Security: "${SMTP_SECURITY:-None}"
+      Jwt__Key: "${JWT_KEY}"
+      Jwt__Issuer: "${JWT_ISSUER:-RetailRocket.API}"
+      Jwt__Audience: "${JWT_AUDIENCE:-RetailRocket.Client}"
+      Jwt__ExpiryMinutesDefault: "${JWT_EXPIRY_DEFAULT:-60}"
+      Jwt__ExpiryMinutesRememberMe: "${JWT_EXPIRY_REMEMBER_ME:-10080}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+    restart: unless-stopped
+    
+  frontend:
+    build:
+      context: ./web/frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: "http://localhost:7228"
+    container_name: retailrocket-frontend
+    ports: 
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+     
 volumes:
   pgdata:

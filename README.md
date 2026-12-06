@@ -50,7 +50,7 @@ diagram sources are in `docs/` (`*.dbml`, `dataflow.svg`).
 └── ml-service/          # Association rule mining engine & REST API (Python, see its README)
 ```
 
-## Quick Start (Local Database Deployment)
+## Quick Start
 
 1. **Configure Environment Variables:**
 
@@ -77,6 +77,8 @@ diagram sources are in `docs/` (`*.dbml`, `dataflow.svg`).
     ```bash
     docker compose up -d --build
     ```
+
+    Once all containers are running, the shop is available at `http://localhost:3000`.
 
     The database will be automatically initialized using `init.sql`, and `ml-service` will start on port `8000` inside the Docker network (exposed internally for the backend, not published to the host). You can connect to PostgreSQL via DBeaver or any other client using the credentials defined in your local `.env` file (default values):
 

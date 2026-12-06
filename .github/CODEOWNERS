@@ -3,6 +3,6 @@
 
 # Specific ownership
 /database/ @LonelyLake @ElPollaco
-/data-pipeline/ @LonelyLake  @Blazejost
+/data-pipeline/ @LonelyLake @Blazejost
 /web/ @ElPollaco @LonelyLake
 /ml-service/ @Blazejost @LonelyLake @ElPollaco

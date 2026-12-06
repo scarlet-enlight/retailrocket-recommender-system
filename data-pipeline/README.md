@@ -53,11 +53,11 @@ The exit code is `0` on success and `1` on any failure.
 
 ## Expected result
 
-`data/processed/baskets.parquet` has 88,695 rows: 43,265 `session_cart` baskets and 17,672 `transaction` baskets.
+`data/processed/baskets.parquet` has 88,695 rows (one per basket item) in 60,937 baskets: 43,265 `session_cart` and 17,672 `transaction`.
 
 ## Seed shop products
 
-Run after the pipeline and ML training (`uv run python src/train.py` in `ml-service`), so every recommendation rule has products:
+Run after the pipeline and ML training (`docker exec retailrocket-ml-service python src/train.py`, then `docker compose restart ml-service`), so every recommendation rule has products:
 
 ```bash
 cd data-pipeline
@@ -82,7 +82,7 @@ docker compose down -v
 docker compose up -d postgres
 ```
 
-Then run the pipeline again and retrain the ML service (`uv run python src/train.py` in `ml-service`) and run the seed step.
+Then run the pipeline again, retrain the ML service (`docker exec retailrocket-ml-service python src/train.py`, then `docker compose restart ml-service`) and run the seed step.
 
 If you only want to reload `historical` without recreating the database, clear the dependent tables first, otherwise `load` stops with an error. Note that this also removes carts and order items, because they reference the products:
 

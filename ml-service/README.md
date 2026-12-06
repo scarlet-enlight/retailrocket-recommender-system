@@ -82,6 +82,15 @@ docker compose up -d --build
 
 `retailrocket-ml-service` starts automatically once PostgreSQL passes its health check. For security, port `8000` is only exposed internally inside the Docker network (`http://ml-service:8000`) for the ASP.NET Core backend and is not published to the host.
 
+Once `data-pipeline` has populated `historical.items` and `data/processed/baskets.parquet`, you can run training directly inside the container (without installing `ml-service/requirements.txt` on the host) and restart the service so it reloads the in-memory rule cache:
+
+```bash
+docker exec retailrocket-ml-service python src/train.py
+docker compose restart ml-service
+```
+
+Alternatively, sending `POST /train` with a valid `X-API-Key` header inside the Docker network trains the model, exports rules, and refreshes the in-memory cache automatically without restarting the container.
+
 ---
 
 ## Local Development
@@ -101,7 +110,7 @@ pip install -r ml-service/requirements.txt
 python ml-service/src/train.py
 ```
 
-Generates `data/processed/recommendation_rules.csv` and writes valid rules to `ml.recommendation_rules` in PostgreSQL (if available and `historical.items` is populated). After training, run `uv run python -m data_pipeline.seed_shop` in `data-pipeline/` to seed `shop.products` for all recommended items.
+Generates `data/processed/recommendation_rules.csv` and writes valid rules to `ml.recommendation_rules` in PostgreSQL (if available and `historical.items` is populated). If the `retailrocket-ml-service` Docker container is already running, restart it (`docker compose restart ml-service`) so its in-memory rule cache reloads the new rules. After training, run `uv run python -m data_pipeline.seed_shop` in `data-pipeline/` to seed `shop.products` for all recommended items.
 
 ### 2. Evaluate Model Offline
 

@@ -63,10 +63,10 @@ diagram sources are in `docs/` (`*.dbml`, `dataflow.svg`).
 
 2. **Start the Services:**
 
-    Start PostgreSQL and the ML service:
+    Start the Docker services (PostgreSQL, ML service, backend, and frontend):
 
     ```bash
-    docker compose up -d
+    docker compose up -d --build
     ```
 
     The database will be automatically initialized using `init.sql`, and `ml-service` will start on port `8000` inside the Docker network (exposed internally for the backend, not published to the host). You can connect to PostgreSQL via DBeaver or any other client using the credentials defined in your local `.env` file (default values):
@@ -83,13 +83,21 @@ diagram sources are in `docs/` (`*.dbml`, `dataflow.svg`).
 
 4. **Load Data, Train and Seed** (details in [`data-pipeline/README.md`](data-pipeline/README.md) and [`ml-service/README.md`](ml-service/README.md)):
 
-    Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
-    
+    Requires Python 3.12 and [uv](https://docs.astral.sh/uv/) for `data-pipeline`. The ML training step can run directly inside the `retailrocket-ml-service` container (which already has `ml-service/requirements.txt` installed and `./data` mounted):
+
     ```bash
-    cd data-pipeline && uv sync && uv run data-pipeline              # 1. load + transform
-    cd ../ml-service && uv run python src/train.py                   # 2. train Apriori
-    cd ../data-pipeline && uv run python -m data_pipeline.seed_shop  # 3. seed products
+    # 1. Load + transform historical data
+    cd data-pipeline && uv sync && uv run data-pipeline
+
+    # 2. Train Apriori rules inside the ML container and refresh its in-memory cache
+    docker exec retailrocket-ml-service python src/train.py
+    docker compose restart ml-service
+
+    # 3. Seed shop products (from data-pipeline/)
+    uv run python -m data_pipeline.seed_shop
     ```
+
+    > **Alternative (local training on host):** `ml-service` uses `requirements.txt` rather than `pyproject.toml`. To run `python ml-service/src/train.py` directly on the host instead of via `docker exec`, first create a virtual environment and install dependencies (`pip install -r ml-service/requirements.txt` — see [`ml-service/README.md`](ml-service/README.md)), then run `docker compose restart ml-service` so the running container reloads the newly exported rules (or trigger `POST /train` with `X-API-Key` inside the Docker network to train and refresh the cache in one step).
 
 > Database schema changes are made only in `database/init.sql`.
 

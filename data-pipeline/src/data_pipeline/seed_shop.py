@@ -10,6 +10,24 @@ from data_pipeline.utils.validators import DataQualityError
 
 logger = setup_logger(name="seed_shop_logger")
 
+# Synthetic demo data: the Retailrocket dataset is anonymized, so names and image
+# paths are derived deterministically from item_id. The order of PRODUCT_NAMES must
+# match the image files (0.jpg, 1.jpg, ...) in web/frontend/public/images/products/.
+PRODUCT_NAMES = [
+    "Laptop",
+    "Wireless Mouse",
+    "Keyboard",
+    "Headphones",
+    "Laptop Bag",
+    "Monitor",
+    "Webcam",
+    "USB Hub",
+    "External SSD",
+    "Desk Lamp",
+]
+IMAGE_DIR = "/images/products/"
+IMAGE_EXT = ".jpg"
+
 SEED_SQL = """
     WITH recommendation_items AS (
         SELECT if_item_id AS item_id FROM ml.recommendation_rules
@@ -37,19 +55,20 @@ SEED_SQL = """
             )
         GROUP BY i.item_id
         ORDER BY event_count DESC, i.item_id
-        LIMIT %s
+        LIMIT %(limit)s
     ),
     selected_items AS (
         SELECT item_id FROM recommendation_items_with_category 
         UNION
         SELECT item_id FROM popular_available_items
     )
-    INSERT INTO shop.products (item_id, name, price, category_id)
+    INSERT INTO shop.products (item_id, name, price, category_id, image_url)
     SELECT
         s.item_id,
-        'Item ' || s.item_id,
+        (%(names)s::text[])[1 + s.item_id %% %(n)s] || ' #' || s.item_id,
         ROUND(s.item_id %% 494.99 + 5, 2),
-        i.category_id
+        i.category_id,
+        %(image_dir)s || (s.item_id %% %(n)s) || %(image_ext)s
     FROM selected_items s
     JOIN historical.items i
         USING(item_id)
@@ -74,7 +93,10 @@ def run_seed(limit: int) -> None:
 
 
 def seed_products(conn: connection, limit: int) -> int:
-    """Fill shop.products with rule items and the most popular historical items."""
+    """Fill shop.products with rule items and the most popular historical items.
+
+    Product names and image paths are synthetic and derived from item_id.
+    """
 
     with conn, conn.cursor() as cur:
         _warn_if_no_rules(cur)
@@ -94,7 +116,16 @@ def _check_chain(cur: cursor) -> None:
 
 
 def _insert_products(cur: cursor, limit: int) -> int:
-    cur.execute(SEED_SQL, (limit,))
+    cur.execute(
+        SEED_SQL,
+        {
+            "limit": limit,
+            "names": PRODUCT_NAMES,
+            "n": len(PRODUCT_NAMES),
+            "image_dir": IMAGE_DIR,
+            "image_ext": IMAGE_EXT,
+        },
+    )
     return cur.rowcount
 
 

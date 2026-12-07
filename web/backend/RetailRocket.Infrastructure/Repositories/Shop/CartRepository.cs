@@ -26,6 +26,14 @@ public class CartRepository : ICartRepository
             .Include(c => c.product).ThenInclude(p => p.item).ThenInclude(i => i.category).ThenInclude(c => c.parent_category)
             .Where(c => c.user_id == id)
             .ToListAsync();
+    
+    public async Task<List<int>> GetItemIdsByUserAsync(Guid userId) =>
+        await (from c in _dbContext.Carts
+                join p in _dbContext.Products on c.product_id equals p.product_id
+                where c.user_id == userId
+                select p.item_id)
+            .Distinct()
+            .ToListAsync();
 
     public async Task AddAsync(Cart cart)
     {

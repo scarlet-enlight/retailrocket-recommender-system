@@ -39,6 +39,12 @@ public class ProductRepository : IProductRepository
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<Product>> GetAllAvailableProductsAsync(IEnumerable<int> itemIds) =>
+        await _dbContext.Products
+            .Include(p => p.item).ThenInclude(i => i.category).ThenInclude(c => c.parent_category)
+            .Where(p => itemIds.Contains(p.item_id) && p.item.available == true)
+            .ToListAsync();
+
     public async Task AddAsync(Product product)
     {
         await _dbContext.Products.AddAsync(product);

@@ -8,5 +8,6 @@ public interface IRecommendationRuleRepository : IRepository<RecommendationRule,
     Task<IEnumerable<RecommendationRule>> GetByIfItemIdAsync(int itemId);
     Task<IEnumerable<RecommendationRule>> GetByThenItemIdAsync(int itemId);
     Task<IEnumerable<RecommendationRule>> GetTopByIfItemIdAsync(int ifItemId, double minLift, int take);
+    Task<List<RecommendedItemScore>> GetRankedItemsForCartAsync(IReadOnlyCollection<int> cartItemIds, double minLift, int take);
     Task UpdateAsync(RecommendationRule recommendationRule);
 }

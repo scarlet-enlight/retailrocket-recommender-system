@@ -91,7 +91,7 @@ public class ProductController : ControllerBase
             throw new ValidationException("Category ID must be greater than zero.");
         
         var product = new Product(dto.ItemId, dto.Name,
-            dto.Price, dto.CategoryId);
+            dto.Price, dto.CategoryId, dto.ImageUrl);
         await _productService.CreateProductAsync(product);
         
         var created = await _productService.GetProductAsync(product.product_id);

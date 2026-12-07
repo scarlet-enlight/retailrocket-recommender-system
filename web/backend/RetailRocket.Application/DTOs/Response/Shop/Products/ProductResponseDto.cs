@@ -9,4 +9,5 @@ public record ProductResponseDto
     public decimal? Price { get; set; }
     public CategoryShortDto? Category { get; set; }
     public bool IsAvailable { get; set; }
+    public string ImageUrl { get; set; }
 }

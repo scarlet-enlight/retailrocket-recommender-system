@@ -11,6 +11,7 @@ import PasswordResetPage from "./pages/PasswordResetPage.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import CookiesPage from "./pages/CookiesPage.tsx";
 import CartPage from "./pages/CartPage.tsx";
+import ProtectedRoute from "./auth/ProtectedRoute.tsx";
 
 
 function App() {
@@ -27,7 +28,9 @@ function App() {
               <Route path="/forgot-password" element={<ForgottenPasswordPage />} />
               <Route path="/product/:guid" element={<ProductPage />} />
               <Route path="/reset-password" element={<PasswordResetPage />}/>
-              <Route path="/cart" element={<CartPage />}/>
+              <Route element={<ProtectedRoute />}>
+                  <Route path="/cart" element={<CartPage />}/>
+              </Route>
           </Route>
       </Routes>
   )

@@ -35,7 +35,7 @@ const RecommendedProducts = ({ productId }: { productId: string }) => {
             <h2 className="h4 mb-3">Customers also bought</h2>
             {loading && <div className="text-secondary">Loading recommendations...</div>}
             {error && <div className="alert alert-danger" role="alert">{error}</div>}
-            <div className="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+            <div className="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 p-2">
                 {products.map((p) => (
                     <div className="col" key={p.productId}>
                         <ProductCard product={p} />

@@ -66,7 +66,10 @@ uv run python -m data_pipeline.seed_shop --limit 100
 ```
 
 Inserts all items referenced by `ml.recommendation_rules` plus the N most
-popular available items into `shop.products` (synthetic name and price).
+popular available items into `shop.products` (synthetic name, price and
+`image_url` derived from `item_id`; the Retailrocket dataset is anonymized).
+Image files `0.jpg`-`9.jpg` are expected in
+`web/frontend/public/images/products/`, in the same order as `PRODUCT_NAMES`.
 The script is idempotent and fails if any rule references a missing product.
 
 Re-running it after retraining may add a few new products (existing ones are

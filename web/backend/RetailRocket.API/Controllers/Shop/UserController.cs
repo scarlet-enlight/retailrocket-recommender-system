@@ -212,8 +212,6 @@ public class UserController : ControllerBase
         if (dto.Email is null || string.IsNullOrWhiteSpace(dto.Email))
             throw new ValidationException("Email is required.");
 
-        var email = dto.Email.Trim().ToLowerInvariant();
-
         try
         {
             var user = await _userService.GetUserByEmailAsync(dto.Email);

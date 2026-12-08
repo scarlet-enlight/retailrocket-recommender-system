@@ -80,7 +80,7 @@ const ProductPage = () => {
                     <div className="col-md-6">
                         <div className="product-photo ratio ratio-4x3 border">
                             <img
-                                src={src}
+                                src={product.imageUrl}
                                 alt={product.name}
                                 onError={() => { if (src !== DEFAULT_IMAGE) setSrc(DEFAULT_IMAGE); }}
                             />

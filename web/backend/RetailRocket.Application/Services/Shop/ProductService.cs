@@ -24,6 +24,9 @@ public class ProductService
     public async Task<IEnumerable<Product>> GetProductsByItemIdsAsync(IEnumerable<int> itemIds) =>
         await _productRepository.GetByItemIdsAsync(itemIds);
     
+    public async Task<IEnumerable<Product>> GetAvailableProductsAsync(IEnumerable<int> itemIds) =>
+        await _productRepository.GetAllAvailableProductsAsync(itemIds);
+    
     public async Task CreateProductAsync(Product product) =>
         await _productRepository.AddAsync(product);
     

@@ -19,12 +19,12 @@ export default function ProductCard({ product }: {product: Product }) {
                     onError={() => { if (src !== DEFAULT_IMAGE) setSrc(DEFAULT_IMAGE); }}
                 />
                 <div className="p-3 d-flex flex-column flex-grow-1">
-                    <h3 className="h6 product-title">
+                    <h3 className="h6 product-title text-danger">
                         <Link to={`/product/${product.productId}`} className="stretched-link">
                             {product.name}
                         </Link>
                     </h3>
-                    <p className="price mt-auto mb-0">{product.price.toFixed(2)} PLN</p>
+                    <p className="price mt-auto mb-0 text-danger">{product.price.toFixed(2)} PLN</p>
                 </div>
             </div>
         </article>

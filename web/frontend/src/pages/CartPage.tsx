@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import {useEffect, useState} from "react";
+import {Link} from "react-router-dom";
 import axios from "axios";
-import { getMyCart, updateCartItem, removeCartItem, checkout } from "../api/cartApi.ts";
-import { getErrorMessage } from "../api/getErrorMessage.ts";
-import type { CartItem, Order } from "../interfaces/cart.ts";
+import {getMyCart, updateCartItem, removeCartItem, checkout} from "../api/cartApi.ts";
+import {getErrorMessage} from "../api/getErrorMessage.ts";
+import type {CartItem, Order} from "../interfaces/cart.ts";
+import RecommendedCartProducts from "../components/RecommendedCartProducts.tsx";
 
 const CartPage = () => {
     const [items, setItems] = useState<CartItem[]>([]);
@@ -14,6 +15,7 @@ const CartPage = () => {
 
     useEffect(() => {
         const controller = new AbortController();
+
         getMyCart(controller.signal)
             .then(setItems)
             .catch((err) => {
@@ -44,7 +46,7 @@ const CartPage = () => {
         if (quantity < 1) return;
         return run(async () => {
             await updateCartItem(item.cartId, item.product.productId, quantity);
-            setItems((prev) => prev.map((i) => (i.cartId === item.cartId ? { ...i, quantity } : i)));
+            setItems((prev) => prev.map((i) => (i.cartId === item.cartId ? {...i, quantity} : i)));
         });
     };
 
@@ -91,14 +93,17 @@ const CartPage = () => {
                                 <span>{item.product.price.toFixed(2)} PLN</span>
                                 <div className="btn-group btn-group-sm">
                                     <button className="btn btn-outline-secondary" disabled={busy || item.quantity <= 1}
-                                            onClick={() => changeQuantity(item, item.quantity - 1)}>-</button>
+                                            onClick={() => changeQuantity(item, item.quantity - 1)}>-
+                                    </button>
                                     <span className="btn btn-outline-secondary disabled">{item.quantity}</span>
                                     <button className="btn btn-outline-secondary" disabled={busy}
-                                            onClick={() => changeQuantity(item, item.quantity + 1)}>+</button>
+                                            onClick={() => changeQuantity(item, item.quantity + 1)}>+
+                                    </button>
                                 </div>
                                 <strong>{(item.product.price * item.quantity).toFixed(2)} PLN</strong>
                                 <button className="btn btn-sm btn-outline-danger" disabled={busy}
-                                        onClick={() => remove(item)}>Remove</button>
+                                        onClick={() => remove(item)}>Remove
+                                </button>
                             </li>
                         ))}
                     </ul>
@@ -106,6 +111,9 @@ const CartPage = () => {
                         <span className="h5 mb-0">Total: {total.toFixed(2)} PLN</span>
                         <button className="btn btn-primary" disabled={busy} onClick={buy}>Buy now</button>
                     </div>
+                    {items.length > 0 && (
+                        <RecommendedCartProducts productIds={items.map((i) => i.product.productId)} />
+                    )}
                 </>
             )}
         </div>

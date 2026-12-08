@@ -206,9 +206,9 @@ public class AppDbContextSeeder
 
         var products = new List<Product>
         {
-            new Product(itemIds[1], "Microwave A65FD", 399.99m, categoryIds[1]),
-            new Product(itemIds[0], "Cutting Knife", 45.99m, categoryIds[2]),
-            new Product(itemIds[2], "Bowl", 23.99m, categoryIds[1])
+            new Product(itemIds[1], "Microwave A65FD", 399.99m, categoryIds[1], "img1.png"),
+            new Product(itemIds[0], "Cutting Knife", 45.99m, categoryIds[2], "img2.jpeg"),
+            new Product(itemIds[2], "Bowl", 23.99m, categoryIds[1], "img3.jpg")
         };
         
         await context.Products.AddRangeAsync(products);

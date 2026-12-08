@@ -24,6 +24,10 @@ public class RecommendationRuleService
     
     public async Task<IEnumerable<RecommendationRule>> GetTopRecommendationRulesAsync(int ifItemId, double minLift, int take) =>
         await _recommendationRuleRepository.GetTopByIfItemIdAsync(ifItemId, minLift, take);
+
+    public async Task<List<RecommendedItemScore>> GetRankedItemsForCartAsync(IReadOnlyCollection<int> cartItemIds, double minLift,
+        int take) =>
+        await _recommendationRuleRepository.GetRankedItemsForCartAsync(cartItemIds, minLift, take);
     
     public async Task AddRecommendationRuleAsync(RecommendationRule recommendationRule) => 
         await _recommendationRuleRepository.AddAsync(recommendationRule);

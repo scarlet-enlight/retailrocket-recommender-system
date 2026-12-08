@@ -42,7 +42,7 @@ const ProductPage = () => {
         getMyCart(controller.signal)
             .then((items) =>
                 setInCart(items.some((i) => i.product.productId.toLowerCase() === guid.toLowerCase())))
-            .catch(() => {}); // not logged in or network error: leave the button enabled
+            .catch(() => {});
         return () => controller.abort();
 
         return () => controller.abort();
@@ -57,7 +57,7 @@ const ProductPage = () => {
             setNotice({ ok: true, text: "Added to cart." });
         } catch (err) {
             if (axios.isAxiosError(err) && err.response?.status === 401) {
-                navigate("/login"); // adjust to your login route
+                navigate("/login");
                 return;
             }
             setNotice({ ok: false, text: getErrorMessage(err) });
@@ -80,7 +80,7 @@ const ProductPage = () => {
                     <div className="col-md-6">
                         <div className="product-photo ratio ratio-4x3 border">
                             <img
-                                src={src}
+                                src={product.imageUrl}
                                 alt={product.name}
                                 onError={() => { if (src !== DEFAULT_IMAGE) setSrc(DEFAULT_IMAGE); }}
                             />
@@ -109,7 +109,7 @@ const ProductPage = () => {
                             </p>
                         )}
                     </div>
-                    <RecommendedProducts productId={product.productId} />
+                        <RecommendedProducts productId={product.productId} />
                 </article>
             )}
         </div>

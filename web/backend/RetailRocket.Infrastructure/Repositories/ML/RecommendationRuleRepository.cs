@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RetailRocket.Application.Interfaces.ML;
 using RetailRocket.Domain.Entities.ML;
+using RetailRocket.Domain.Entities.Services;
 using RetailRocket.Infrastructure.Persistence;
 
 namespace RetailRocket.Infrastructure.Repositories.ML;
@@ -48,6 +49,26 @@ public class RecommendationRuleRepository : IRecommendationRuleRepository
             .ThenByDescending(rr => rr.confidence)
             .Take(take)
             .ToListAsync();
+
+    public async Task<List<RecommendedItemScore>> GetRankedItemsForCartAsync(
+        IReadOnlyCollection<int> cartItemIds, double minLift, int take)
+    {
+        if (cartItemIds.Count == 0) return [];
+
+        return await _dbContext.RecommendationRules
+            .Where(r => cartItemIds.Contains(r.if_item_id)
+                        && !cartItemIds.Contains(r.then_item_id)
+                        && r.lift >= minLift)
+            .GroupBy(r => r.then_item_id)
+            .OrderByDescending(g => g.Max(r => r.lift))
+            .ThenByDescending(g => g.Select(r => r.if_item_id).Distinct().Count())
+            .Take(take * 4)
+            .Select(g => new RecommendedItemScore(
+                g.Key,
+                g.Max(r => r.lift),
+                g.Select(r => r.if_item_id).Distinct().Count()))
+            .ToListAsync();
+    }
 
     public async Task AddAsync(RecommendationRule recommendationRule)
     {

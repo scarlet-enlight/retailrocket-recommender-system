@@ -18,6 +18,9 @@ public class CartService
     public async Task<IEnumerable<Cart>> GetCartsByUserAsync(Guid id) =>
         await _cartRepository.GetByUserIdAsync(id);
     
+    public async Task<List<int>> GetItemIdsByUserAsync(Guid userId) =>
+        await _cartRepository.GetItemIdsByUserAsync(userId);
+    
     public async Task AddCartAsync(Cart cart) =>
         await _cartRepository.AddAsync(cart);
     

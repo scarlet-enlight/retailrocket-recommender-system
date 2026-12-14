@@ -1,0 +1,139 @@
+<mxfile host="Electron" scale="1" border="0">
+  <diagram name="Strona-1" id="Jhk5YFtr6jZGjq4AOw7B">
+    <mxGraphModel dx="982" dy="611" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg" parent="1" style="fillColor=#ffffff;strokeColor=none;selectable=0;" vertex="1">
+          <mxGeometry height="1140" width="600" x="10" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="2" parent="1" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="Retailrocket CSV files&lt;br&gt;(events, item_properties, category_tree)" vertex="1">
+          <mxGeometry height="60" width="250" x="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="extract.py&lt;br&gt;(pandas — reading CSV files, Bronze layer)" vertex="1">
+          <mxGeometry height="60" width="250" x="40" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="PostgreSQL&lt;br&gt;schema: historical&lt;div&gt;(Silver layer)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="250" x="40" y="246.5" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="transform.py&lt;br&gt;(DuckDB — OLAP processing)" vertex="1">
+          <mxGeometry height="60" width="250" x="40" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="baskets.parquet file&lt;br&gt;(Gold layer)" vertex="1">
+          <mxGeometry height="60" width="250" x="40" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="train.py&lt;br&gt;(Apriori algorithm — mlxtend)&lt;br&gt;rule generation" vertex="1">
+          <mxGeometry height="65" width="250" x="40" y="564" as="geometry" />
+        </mxCell>
+        <mxCell id="varpW9qlrwQV6a-ntz4E-38" edge="1" parent="1" source="jXa9J2Kx9tcgjtpSYyQG-38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="jXa9J2Kx9tcgjtpSYyQG-40" value="INSERT">
+          <mxGeometry relative="1" y="45" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jXa9J2Kx9tcgjtpSYyQG-39" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="jXa9J2Kx9tcgjtpSYyQG-38" value="SELECT rules">
+          <mxGeometry relative="1" x="-0.0909" y="55" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="PostgreSQL&lt;br&gt;schema: ml&lt;div&gt;(association rules)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="250" x="40" y="662" as="geometry" />
+        </mxCell>
+        <mxCell id="jXa9J2Kx9tcgjtpSYyQG-42" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="10" value="EF Core (SELECT)">
+          <mxGeometry relative="1" x="0.6296" y="60" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="330" y="692" />
+              <mxPoint x="330" y="990" />
+            </Array>
+            <mxPoint x="220" y="692" as="sourcePoint" />
+            <mxPoint x="220" y="990" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" parent="1" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="FastAPI&lt;div&gt;(training and demo): &lt;/div&gt;&lt;div&gt;/recommendations/{item_id}, /rules, POST /train&lt;/div&gt;" vertex="1">
+          <mxGeometry height="65" width="220" x="360" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="ASP.NET Core backend&lt;br&gt;(C# — business logic)" vertex="1">
+          <mxGeometry height="60" width="250" x="40" y="960" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="Frontend&lt;br&gt;(React + TypeScript + Bootstrap)&lt;br&gt;user interface" vertex="1">
+          <mxGeometry height="65" width="250" x="40" y="1055" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" style="text;fontStyle=1;fontColor=#000000;html=1;fontSize=14;" value="Legend:" vertex="1">
+          <mxGeometry height="25" width="100" x="400" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=11;" value="ELT processes / Scripts" vertex="1">
+          <mxGeometry height="32" width="200" x="400" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=11;" value="Data stores / Files" vertex="1">
+          <mxGeometry height="32" width="200" x="400" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=11;" value="ML services / API" vertex="1">
+          <mxGeometry height="32" width="200" x="400" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=11;" value="Application layer / UI" vertex="1">
+          <mxGeometry height="32" width="200" x="400" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="30" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=none;align=left;fontColor=#000000;strokeColor=#000000;fontSize=11;" target="3" value="  pandas.read_csv()">
+          <mxGeometry relative="1" x="0.4286" y="15" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=none;align=left;fontColor=#000000;strokeColor=#000000;fontSize=11;" target="4" value="load.py: &lt;div&gt;COPY into PostgreSQL&lt;br&gt;  (psycopg2)&lt;/div&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="32" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=none;align=left;fontColor=#000000;strokeColor=#000000;fontSize=11;" target="5" value="  DuckDB ATTACH&#10;  PostgreSQL">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=none;align=left;fontColor=#000000;strokeColor=#000000;fontSize=11;" target="6" value="  COPY TO parquet">
+          <mxGeometry relative="1" x="-0.3333" y="15" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=none;align=left;fontColor=#000000;strokeColor=#000000;fontSize=11;" target="7" value="  pandas.read_parquet()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=none;align=left;fontColor=#000000;strokeColor=#000000;fontSize=11;" target="8" value="  SQLAlchemy INSERT">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=none;align=left;fontColor=#000000;strokeColor=#000000;fontSize=11;" target="9" value="  SELECT rules">
+          <mxGeometry relative="1" x="-0.3548" y="22" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="38" edge="1" parent="1" source="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;labelBackgroundColor=none;align=left;fontColor=#000000;strokeColor=#000000;fontSize=11;" target="11" value="  REST API JSON">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jXa9J2Kx9tcgjtpSYyQG-38" parent="1" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="seed_shop.py&lt;div&gt;(SQL — seeding the shop:&lt;/div&gt;&lt;div&gt;rules + most popular items from historical)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="250" x="40" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="jXa9J2Kx9tcgjtpSYyQG-41" edge="1" parent="1" source="jXa9J2Kx9tcgjtpSYyQG-40" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="10" value="EF Core">
+          <mxGeometry relative="1" x="0.1111" y="45" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jXa9J2Kx9tcgjtpSYyQG-40" parent="1" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontColor=#000000;whiteSpace=wrap;html=1;fontSize=12;" value="PostgreSQL schema: shop&lt;div&gt;(users, products, cart, orders)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="65" width="250" x="40" y="860" as="geometry" />
+        </mxCell>
+        <mxCell id="jXa9J2Kx9tcgjtpSYyQG-44" parent="1" style="swimlane;startSize=0;fillColor=#bac8d3;strokeColor=#23445d;strokeWidth=3;fillStyle=auto;dashed=1;" value="" vertex="1">
+          <mxGeometry height="343" width="280" x="25" y="107" as="geometry" />
+        </mxCell>
+        <mxCell id="jXa9J2Kx9tcgjtpSYyQG-45" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;fontStyle=1;fillColor=#bac8d3;strokeColor=#23445d;" value="pipeline.py&lt;div&gt;(orchestrator + validation)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="170" x="420" y="297.5" as="geometry" />
+        </mxCell>
+        <mxCell id="jXa9J2Kx9tcgjtpSYyQG-49" parent="1" style="html=1;shadow=0;dashed=0;align=center;verticalAlign=middle;shape=mxgraph.arrows2.arrow;dy=0.6;dx=40;flipH=1;notch=0;legacyAnchorPoints=0;fillColor=#bac8d3;strokeColor=#23445d;" value="" vertex="1">
+          <mxGeometry height="25" width="90" x="318" y="325" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

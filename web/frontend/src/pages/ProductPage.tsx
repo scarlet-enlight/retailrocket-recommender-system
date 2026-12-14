@@ -95,7 +95,7 @@ const ProductPage = () => {
 
                         <p className={product.isAvailable ? "text-success" : "text-danger"}>
                             {/*perhaps we could pass to products how many are there in stock?*/}
-                            {product.isAvailable ? `In Stock -  pcs` : "Currently unavailable"}
+                            {product.isAvailable ? `In Stock` : "Currently unavailable"}
                         </p>
                         <button type="button" className="btn btn-primary"
                                 disabled={!product.isAvailable || adding || inCart} onClick={handleAddToCart}>

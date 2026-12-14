@@ -2,6 +2,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using RetailRocket.API.Middleware;
 using RetailRocket.Application.Interfaces.DatabaseTransactions;
@@ -157,7 +158,7 @@ builder.Services.AddRateLimiter(options =>
         {
             TokenLimit = rls.Global.TokenLimit,
             TokensPerPeriod = rls.Global.TokensPerPeriod,
-            ReplenishmentPeriod = TimeSpan.FromMinutes(rls.Global.RegenTimeSeconds),
+            ReplenishmentPeriod = TimeSpan.FromSeconds(rls.Global.RegenTimeSeconds),
             QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
             QueueLimit = rls.Global.QueueLimit,
             AutoReplenishment = rls.Global.AutoRegen
@@ -216,6 +217,10 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+var smtp = app.Services.GetRequiredService<IOptions<SmtpSettings>>().Value;
+app.Logger.LogInformation("SMTP target: {Host}:{Port} security={Security} user set={HasUser}",
+    smtp.Server, smtp.Port, smtp.Security, !string.IsNullOrEmpty(smtp.Username));
 
 // Add exception handler for web errors
 app.UseMiddleware<ExceptionHandlingMiddleware>();

@@ -23,7 +23,7 @@ The system uses a single **PostgreSQL** instance isolated into four database sch
 
 **Data flow**
 
-![Data flow](docs/dataflow.png)
+![Data flow](docs/dataflow_en.png)
 
 **Database model** (full ERD; per-schema diagrams:
 [historical](docs/erd_historical.svg), [shop](docs/erd_shop.svg),

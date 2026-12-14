@@ -9,7 +9,7 @@ export function getErrorMessage(err: unknown): string {
         if (err.response?.status === 429){
             const seconds = Number(err.response.headers["retry-after"]);
             return Number.isFinite(seconds) && seconds > 0
-                ? `Too many requests. Please try again in ${formatWait(seconds)} seconds.`
+                ? `Too many requests. Please try again in ${formatWait(seconds)}.`
                 : "Too many requests. Please try again later.";
         }
         const message = err.response?.data?.message;
